@@ -1,5 +1,6 @@
 """The chapters themselves: committed outputs are sound, and offline ones still run."""
 
+import hashlib
 import shutil
 
 import nbformat
@@ -12,7 +13,7 @@ from PIL import Image
 from conftest import ROOT
 
 CHAPTERS = sorted((ROOT / "book/chapters").glob("*.ipynb"))
-NOT_EXECUTED = ("09-", "10-", "11-")
+NOT_EXECUTED = ("09-", "10-")
 OFFLINE = ["01-benefit-claims", "02-firearm-checks", "05-association-rules", "06-dbscan"]
 
 
@@ -42,7 +43,7 @@ def sandbox(tmp_path_factory):
     """A copy of the chapters beside small made-up datasets."""
     book = tmp_path_factory.mktemp("book")
     shutil.copytree(ROOT / "book/chapters", book / "chapters")
-    shutil.copytree(ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("faults", "*.zip"))
+    shutil.copytree(ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("faults", "*.zip", "*.txt"))
     rng = np.random.default_rng(0)
 
     sensors = pd.DataFrame(rng.normal(size=(600, 61)), columns=[f"x{i}" for i in range(1, 62)])
@@ -57,8 +58,10 @@ def sandbox(tmp_path_factory):
             for i in range(8):
                 Image.fromarray(rng.integers(0, 255, (64, 64), dtype=np.uint8)).save(folder / f"{i}.png")
 
-    lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(30)]
-    (book / "data/tweets.txt").write_text("\n".join(lines))
+    # Stands in for the Shakespeare download, so the test needs no network.
+    lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
+    lines[0] = "Q!?"  # characters found only in the training slice, as in real text
+    (book / "data/shakespeare.txt").write_text("\n".join(lines))
     return book
 
 
@@ -70,6 +73,16 @@ RUNNABLE = [*OFFLINE, "09-anomaly-detection", "10-fault-diagnosis-cnn", "11-text
 def test_chapter_runs(sandbox, name):
     nb = nbformat.read(sandbox / "chapters" / f"{name}.ipynb", 4)
     for cell in nb.cells:
-        for long, short in [("epochs=100", "epochs=2"), ("epochs=60", "epochs=1"), ("epochs=12", "epochs=1")]:
+        for long, short in [
+            ("epochs=100", "epochs=2"),
+            ("epochs=60", "epochs=1"),
+            ("epochs=12", "epochs=1"),
+            ("EPOCHS = 20", "EPOCHS = 1"),
+            ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
+        ]:
             cell.source = cell.source.replace(long, short)
+    # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
+    stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
+    for cell in nb.cells:
+        cell.source = cell.source.replace("6fb458f1232090904fb40fe944165e91", stand_in).replace("20_000", "50")
     NotebookClient(nb, timeout=600, resources={"metadata": {"path": str(sandbox / "chapters")}}).execute()

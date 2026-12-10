@@ -1,14 +1,13 @@
 """Collaborative filtering. In every ratings matrix, 0 means "not rated"."""
 
-import hashlib
-import urllib.request
 import zipfile
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.sparse.linalg import svds
 from sklearn.metrics.pairwise import cosine_similarity
+
+from pyds.data import fetch
 
 URL = "https://files.grouplens.org/datasets/movielens/ml-100k.zip"
 MD5 = "0e33842e24a9c977be4e0107933c0723"
@@ -17,12 +16,7 @@ SHAPE = (943, 1682)
 
 def fetch_movielens(path):
     """Download MovieLens 100K once, and refuse a file with the wrong checksum."""
-    path = Path(path)
-    if not path.exists():
-        urllib.request.urlretrieve(URL, path)
-    if hashlib.md5(path.read_bytes()).hexdigest() != MD5:
-        raise ValueError(f"{path} is not the published ml-100k.zip")
-    return path
+    return fetch(URL, path, MD5)
 
 
 def ratings_matrix(archive, name, shape=SHAPE):
@@ -75,3 +69,51 @@ def rmse(prediction, test):
     """Root mean squared error over the ratings present in `test`."""
     seen = test > 0
     return float(np.sqrt(np.mean((prediction[seen] - test[seen]) ** 2)))
+
+
+# --- Where it went next: factorisation with biases ---------------------------------
+
+
+def holdout(train, per_user=10, seed=0):
+    """Move up to `per_user` ratings of each user into a validation matrix, for choosing settings."""
+    rng = np.random.default_rng(seed)
+    fit, valid = train.copy(), np.zeros_like(train)
+    for user, row in enumerate(train):
+        rated = np.flatnonzero(row)
+        if len(rated) > per_user:
+            chosen = rng.choice(rated, per_user, replace=False)
+            valid[user, chosen] = row[chosen]
+            fit[user, chosen] = 0
+    return fit, valid
+
+
+def _solve_side(ratings, rated, mean, other_bias, other_factors, reg):
+    """Ridge regression for each row's bias and factors, holding the other side fixed."""
+    width = other_factors.shape[1] + 1
+    design = np.hstack([np.ones((len(other_factors), 1)), other_factors])
+    solution = np.zeros((len(ratings), width))
+    for row, seen in enumerate(rated):
+        a = design[seen]
+        target = ratings[row, seen] - mean - other_bias[seen]
+        solution[row] = np.linalg.solve(a.T @ a + reg * np.eye(width), a.T @ target)
+    return solution[:, 0], solution[:, 1:]
+
+
+def predict_biased_mf(train, factors=10, reg=5.0, sweeps=15, seed=0):
+    """rating = mean + user bias + item bias + user factors . item factors, fitted by alternating least squares."""
+    rated = train > 0
+    mean = train[rated].mean()
+    item_bias = np.zeros(train.shape[1])
+    item_factors = np.random.default_rng(seed).normal(0, 0.1, (train.shape[1], factors))
+    for _ in range(sweeps):
+        user_bias, user_factors = _solve_side(train, rated, mean, item_bias, item_factors, reg)
+        item_bias, item_factors = _solve_side(train.T, rated.T, mean, user_bias, user_factors, reg)
+    prediction = mean + user_bias[:, None] + item_bias[None, :] + user_factors @ item_factors.T
+    return np.clip(prediction, 1, 5)
+
+
+def tune(train, predict, grid):
+    """Pick the settings from `grid` (a list of dicts) with the best validation RMSE."""
+    fit, valid = holdout(train)
+    scores = [rmse(predict(fit, **settings), valid) for settings in grid]
+    return grid[int(np.argmin(scores))]

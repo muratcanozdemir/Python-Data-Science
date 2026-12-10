@@ -68,3 +68,38 @@ def test_wrong_download_is_refused(tmp_path):
     bad.write_bytes(b"<!DOCTYPE html>")  # the way the old anomaly "CSV" was broken
     with pytest.raises(ValueError, match="not the published"):
         rec.fetch_movielens(bad)
+
+
+def test_holdout_moves_ratings_without_copying_or_losing_them():
+    train = np.where(np.random.default_rng(0).random((20, 30)) < 0.6, 3.0, 0.0)
+    fit, valid = rec.holdout(train, per_user=4)
+    assert not ((fit > 0) & (valid > 0)).any()
+    np.testing.assert_array_equal(fit + valid, train)
+    assert ((valid > 0).sum(axis=1) == 4).all()
+
+
+def test_biased_factorisation_recovers_hidden_structure():
+    rng = np.random.default_rng(0)
+    truth = np.clip(
+        3
+        + rng.normal(0, 0.5, (60, 1))
+        + rng.normal(0, 0.5, (1, 40))
+        + rng.normal(0, 0.7, (60, 2)) @ rng.normal(0, 0.7, (2, 40)),
+        1,
+        5,
+    )
+    seen = rng.random(truth.shape) < 0.6
+    train, unseen = np.where(seen, truth, 0), np.where(seen, 0, truth)
+    error = rec.rmse(rec.predict_biased_mf(train, factors=2, reg=0.5), unseen)
+    assert error < 0.5 * rec.rmse(rec.predict_mean(train), unseen)
+
+
+def test_biased_factorisation_handles_users_and_items_without_ratings():
+    train = np.array([[5, 0, 1], [4, 0, 2], [0, 0, 0]], dtype=float)
+    assert np.isfinite(rec.predict_biased_mf(train, factors=2, sweeps=3)).all()
+
+
+def test_tune_returns_the_best_settings():
+    train = np.where(np.random.default_rng(0).random((20, 30)) < 0.8, 4.0, 0.0)
+    best = rec.tune(train, lambda t, value: np.full(t.shape, value), [{"value": 1}, {"value": 4}, {"value": 5}])
+    assert best == {"value": 4}
