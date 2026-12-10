@@ -1,0 +1,41 @@
+name: Forecast ledger
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ledger
+
+jobs:
+  record:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit the new rows
+      actions: write # ask for the book to be rebuilt
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: uv run --no-sync python -m pyds.ledger
+      - name: Commit, and rebuild the book
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add ledger/bitcoin.csv book/ledger.md
+          if git diff --cached --quiet; then
+            echo "Nothing new to record."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record forecasts and outcomes"
+          git push
+          # a push made with the workflow's own token starts no other workflow, so start it by hand
+          gh workflow run pages.yml --ref master

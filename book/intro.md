@@ -14,20 +14,27 @@ Five projects now carry on past where they stopped. Each pits an older method ag
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | VAE: 191.8 | Flow matching: **11.6** | Yes, by a wide margin (distance from real digits) |
 | [Text generation](chapters/11-text-generation-lstm.ipynb) | LSTM: 2.56 | Small Transformer: 2.57 | No: a tie (bits per character) |
 
+Four more additions ask whether the results can be relied on:
+
+- **[Forecast ledger](ledger.md)**: Bitcoin forecasts committed before their outcomes exist, then scored.
+- **[Honest ranges](chapters/02-firearm-checks.ipynb)**: correcting each forecast's range from its own past misses takes Chronos-2 from 81% to 86% coverage of a nominal 90%.
+- **[Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb)**: a network that is 99.6% right on a random split is 23% right on a bearing it has not seen.
+- **[From a score to a decision](chapters/03-titanic.ipynb)**: calibrated probabilities, and a threshold set by what each mistake costs.
+
 ## All projects
 
 | Project | Technique | Results shown |
 |---|---|---|
 | [Benefit claims](chapters/01-benefit-claims.ipynb) | Grouping and comparison | yes |
 | [Firearm background checks](chapters/02-firearm-checks.ipynb) | Time series exploration, forecasting | yes |
-| [Titanic survival](chapters/03-titanic.ipynb) | Ten classifiers, cross-validated | yes |
+| [Titanic survival](chapters/03-titanic.ipynb) | Ten classifiers, calibration, cost-based decisions | yes |
 | [Movie recommendations](chapters/04-movie-recommendations.ipynb) | Collaborative filtering, matrix factorisation | yes |
 | [Association rules](chapters/05-association-rules.ipynb) | Apriori from scratch | yes |
 | [Density-based clustering](chapters/06-dbscan.ipynb) | Discrete DBSCAN | yes |
 | [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Recurrent network, volatility forecasting | yes |
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | Variational autoencoder, flow matching | yes |
 | [Paper breaks](chapters/09-anomaly-detection.ipynb) | Anomaly detection with an autoencoder | no: data on request |
-| [Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb) | Convolutional network | no: private data |
+| [Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb) | Convolutional network, leakage-free evaluation | yes |
 | [Text generation](chapters/11-text-generation-lstm.ipynb) | LSTM and Transformer | yes |
 
 Each chapter is a notebook, downloadable with the button at the top of the page. The code is released under the GPL-3.0 licence, except where a chapter credits another author. Datasets keep their own terms.

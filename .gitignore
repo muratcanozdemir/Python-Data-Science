@@ -111,7 +111,7 @@ book/_build/
 .coverage
 book/data/ml-100k.zip
 book/data/processminer.csv
-book/data/faults/
+book/data/cwru/
 book/data/tweets.txt
 __pycache__/
 .ipynb_checkpoints/

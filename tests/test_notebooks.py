@@ -8,12 +8,11 @@ import numpy as np
 import pandas as pd
 import pytest
 from nbclient import NotebookClient
-from PIL import Image
 
 from conftest import ROOT
 
 CHAPTERS = sorted((ROOT / "book/chapters").glob("*.ipynb"))
-NOT_EXECUTED = ("09-", "10-")
+NOT_EXECUTED = ("09-",)
 OFFLINE = ["01-benefit-claims", "05-association-rules", "06-dbscan"]
 
 # Stands in for the pretrained model, so the test needs no download: it repeats each series' recent quantiles.
@@ -22,6 +21,16 @@ import numpy as np
 from pyds.scoring import LEVELS
 def chronos_quantiles(histories, horizon, levels=LEVELS):
     return np.stack([np.tile(np.quantile(h[-24:], levels), (horizon, 1)) for h in histories])
+"""
+
+# Stands in for the bearing recordings: noise, long enough to be cut into windows both ways.
+STAND_IN_BEARINGS = """
+import numpy as np
+from pyds.bearings import RECORDINGS
+def load_signals(folder):
+    rng = np.random.default_rng(0)
+    return {r: rng.standard_normal(25_000) for r in RECORDINGS}
+signals = load_signals(None)
 """
 
 
@@ -51,20 +60,13 @@ def sandbox(tmp_path_factory):
     """A copy of the chapters beside small made-up datasets."""
     book = tmp_path_factory.mktemp("book")
     shutil.copytree(ROOT / "book/chapters", book / "chapters")
-    shutil.copytree(ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("faults", "*.zip", "*.txt"))
+    shutil.copytree(ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("cwru", "*.zip", "*.txt"))
     rng = np.random.default_rng(0)
 
     sensors = pd.DataFrame(rng.normal(size=(600, 61)), columns=[f"x{i}" for i in range(1, 62)])
     sensors.insert(0, "y", (rng.random(600) < 0.05).astype(int))
     sensors.insert(0, "time", range(600))
     sensors.to_csv(book / "data/processminer.csv", index=False)
-
-    for split in ["train", "valid"]:
-        for label in ["ok", "bad"]:
-            folder = book / "data/faults" / split / label
-            folder.mkdir(parents=True)
-            for i in range(8):
-                Image.fromarray(rng.integers(0, 255, (64, 64), dtype=np.uint8)).save(folder / f"{i}.png")
 
     # Stands in for the Shakespeare download, so the test needs no network.
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
@@ -86,10 +88,12 @@ def test_chapter_runs(sandbox, name):
             ("epochs=60", "epochs=1"),
             ("epochs=12", "epochs=1"),
             ("EPOCHS = 20", "EPOCHS = 1"),
+            ("EPOCHS = 10", "EPOCHS = 1"),
             ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
         ]:
             cell.source = cell.source.replace(long, short)
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
+        cell.source = cell.source.replace('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
     for cell in nb.cells:
