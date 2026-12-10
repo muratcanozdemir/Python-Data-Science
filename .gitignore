@@ -115,3 +115,4 @@ book/data/faults/
 book/data/tweets.txt
 __pycache__/
 .ipynb_checkpoints/
+book/data/shakespeare.txt

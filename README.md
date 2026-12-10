@@ -35,9 +35,9 @@ uv run jupyter-book build --html   # static site in book/_build/html
 Outputs are stored in the notebooks, so this is only needed after changing code.
 
 ```bash
-uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/0[1-8]*.ipynb
+uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/{0[1-8],11}*.ipynb
 ```
 
-Chapters 9 to 11 need data that is not included. Each explains what to provide.
+Chapters 9 and 10 need data that is not included. Each explains what to provide. Chapters 8 and 11 train for a long time on a CPU: allow a few hours for the pair.
 
 Pushing to `master` tests the code, builds the book and deploys it with GitHub Actions.
