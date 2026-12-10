@@ -38,6 +38,8 @@ Outputs are stored in the notebooks, so this is only needed after changing code.
 uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/{0[1-8],11}*.ipynb
 ```
 
+Chapters 2 and 7 download the [Chronos-2](https://huggingface.co/amazon/chronos-2) weights (about 500 MB) the first time.
+
 Chapters 9 and 10 need data that is not included. Each explains what to provide. Chapters 8 and 11 train for a long time on a CPU: allow a few hours for the pair.
 
 Pushing to `master` tests the code, builds the book and deploys it with GitHub Actions.
