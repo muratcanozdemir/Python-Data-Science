@@ -71,7 +71,6 @@ docs/_build/
 target/
 
 # pyenv
-.python-version
 
 # celery beat schedule file
 celerybeat-schedule
@@ -109,6 +108,7 @@ dmypy.json
 # Python Data Science book
 .venv/
 book/_build/
+.coverage
 book/data/ml-100k.zip
 book/data/processminer.csv
 book/data/faults/

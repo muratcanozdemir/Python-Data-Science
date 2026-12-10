@@ -1,0 +1,47 @@
+[project]
+name = "pyds"
+version = "1.0.0"
+description = "Machine-learning projects behind the Python Data Science book"
+readme = "README.md"
+license = "GPL-3.0-only"
+requires-python = ">=3.12"
+dependencies = [
+    "keras>=3.16",
+    "matplotlib>=3.11",
+    "numpy>=2.5",
+    "pandas>=3.1",
+    "scikit-learn>=1.10",
+    "scipy>=1.18",
+    "tensorflow-cpu>=2.22; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "tensorflow>=2.22; sys_platform != 'linux' or platform_machine != 'x86_64'",
+]
+
+[dependency-groups]
+dev = ["ipykernel>=7.4", "jupytext>=1.19", "nbclient>=0.11", "pillow", "pytest>=9.2", "pytest-cov", "ruff>=0.17"]
+docs = ["jupyter-book>=2.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["notebooks: executes chapter notebooks (slower)"]
+filterwarnings = ["error::DeprecationWarning:pyds.*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["book/_build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "NPY", "PD", "RUF"]
+ignore = ["E402", "PD010", "PD013"]
+
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["B018", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pyds"]
+known-local-folder = ["conftest"]
