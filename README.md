@@ -8,6 +8,7 @@ Machine-learning projects as a [Jupyter Book](https://jupyterbook.org/), publish
 |---|---|
 | `src/pyds/` | The code behind each chapter |
 | `book/chapters/` | One notebook per project, with stored outputs |
+| `ledger/` | Forecasts written down before their outcomes |
 | `tests/` | Unit tests for `pyds`, and checks on the notebooks |
 
 ## Develop
@@ -30,16 +31,20 @@ uv run jupyter-book start          # live preview
 uv run jupyter-book build --html   # static site in book/_build/html
 ```
 
+## The forecast ledger
+
+Every Monday, `.github/workflows/ledger.yml` scores the forecasts whose outcome has arrived, adds one for the week ahead, commits `ledger/bitcoin.csv` and `book/ledger.md`, and rebuilds the site. Do not edit either file by hand: the point of the ledger is that nothing in it is changed afterwards. It can also be started from the Actions tab.
+
 ## Re-run the notebooks
 
 Outputs are stored in the notebooks, so this is only needed after changing code.
 
 ```bash
-uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/{0[1-8],11}*.ipynb
+uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/{0[1-8],10,11}*.ipynb
 ```
 
 Chapters 2 and 7 download the [Chronos-2](https://huggingface.co/amazon/chronos-2) weights (about 500 MB) the first time.
 
-Chapters 9 and 10 need data that is not included. Each explains what to provide. Chapters 8 and 11 train for a long time on a CPU: allow a few hours for the pair.
+Chapter 9 needs data that is not included, and explains what to provide. Chapter 10 downloads the bearing recordings (about 140 MB). Chapters 8, 10 and 11 train for a long time on a CPU: allow several hours for the three.
 
 Pushing to `master` tests the code, builds the book and deploys it with GitHub Actions.
