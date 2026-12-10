@@ -1,0 +1,26 @@
+"""Chronos-2, a pretrained time-series model, used as it comes: no training on our data."""
+
+from functools import cache
+
+import numpy as np
+
+from pyds.scoring import LEVELS
+
+MODEL = "amazon/chronos-2"  # Apache-2.0
+REVISION = "29ec3766d36d6f73f0696f85560a422f50e8498c"
+
+
+@cache
+def _pipeline():
+    from chronos import Chronos2Pipeline  # slow to import, and only needed here
+
+    return Chronos2Pipeline.from_pretrained(MODEL, revision=REVISION, device_map="cpu")
+
+
+def chronos_quantiles(histories, horizon, levels=LEVELS):
+    """Forecast each history on its own. Returns (histories, horizon, levels)."""
+    import torch
+
+    inputs = [torch.tensor(np.array(h, dtype=np.float32)) for h in histories]
+    quantiles, _ = _pipeline().predict_quantiles(inputs, prediction_length=horizon, quantile_levels=list(levels))
+    return np.stack([q[0].numpy() for q in quantiles])

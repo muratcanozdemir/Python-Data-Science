@@ -4,10 +4,12 @@ A collection of machine-learning projects, first written in 2019 and revised in 
 
 ## Picking up where 2019 left off
 
-Three projects now carry on past where they stopped. Each pits the original method against what came after, on the same data.
+Five projects now carry on past where they stopped. Each pits an older method against a newer one, scored on the same data.
 
 | Project | 2019 | 2026 | Did it help? |
 |---|---|---|---|
+| [Firearm background checks](chapters/02-firearm-checks.ipynb) | SARIMA: 688,556 | Chronos-2: **477,690** | Yes overall, though not before 2020 (forecast error) |
+| [Bitcoin's daily swings](chapters/07-bitcoin.ipynb) | GARCH: 0.00500 | Chronos-2: 0.00495 | No: a tie (pinball loss) |
 | [Movie recommendations](chapters/04-movie-recommendations.ipynb) | Neighbours and plain SVD: 0.962 | Factorisation with biases: **0.930** | Yes (test error, lower is better) |
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | VAE: 191.8 | Flow matching: **11.6** | Yes, by a wide margin (distance from real digits) |
 | [Text generation](chapters/11-text-generation-lstm.ipynb) | LSTM: 2.56 | Small Transformer: 2.57 | No: a tie (bits per character) |
@@ -17,12 +19,12 @@ Three projects now carry on past where they stopped. Each pits the original meth
 | Project | Technique | Results shown |
 |---|---|---|
 | [Benefit claims](chapters/01-benefit-claims.ipynb) | Grouping and comparison | yes |
-| [Firearm background checks](chapters/02-firearm-checks.ipynb) | Time series exploration | yes |
+| [Firearm background checks](chapters/02-firearm-checks.ipynb) | Time series exploration, forecasting | yes |
 | [Titanic survival](chapters/03-titanic.ipynb) | Ten classifiers, cross-validated | yes |
 | [Movie recommendations](chapters/04-movie-recommendations.ipynb) | Collaborative filtering, matrix factorisation | yes |
 | [Association rules](chapters/05-association-rules.ipynb) | Apriori from scratch | yes |
 | [Density-based clustering](chapters/06-dbscan.ipynb) | Discrete DBSCAN | yes |
-| [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Recurrent network | yes |
+| [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Recurrent network, volatility forecasting | yes |
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | Variational autoencoder, flow matching | yes |
 | [Paper breaks](chapters/09-anomaly-detection.ipynb) | Anomaly detection with an autoencoder | no: data on request |
 | [Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb) | Convolutional network | no: private data |

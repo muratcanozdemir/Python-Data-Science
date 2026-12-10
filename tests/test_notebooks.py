@@ -14,7 +14,15 @@ from conftest import ROOT
 
 CHAPTERS = sorted((ROOT / "book/chapters").glob("*.ipynb"))
 NOT_EXECUTED = ("09-", "10-")
-OFFLINE = ["01-benefit-claims", "02-firearm-checks", "05-association-rules", "06-dbscan"]
+OFFLINE = ["01-benefit-claims", "05-association-rules", "06-dbscan"]
+
+# Stands in for the pretrained model, so the test needs no download: it repeats each series' recent quantiles.
+STAND_IN_MODEL = """
+import numpy as np
+from pyds.scoring import LEVELS
+def chronos_quantiles(histories, horizon, levels=LEVELS):
+    return np.stack([np.tile(np.quantile(h[-24:], levels), (horizon, 1)) for h in histories])
+"""
 
 
 def code_cells(path):
@@ -65,7 +73,7 @@ def sandbox(tmp_path_factory):
     return book
 
 
-RUNNABLE = [*OFFLINE, "09-anomaly-detection", "10-fault-diagnosis-cnn", "11-text-generation-lstm"]
+RUNNABLE = [*OFFLINE, "02-firearm-checks", "09-anomaly-detection", "10-fault-diagnosis-cnn", "11-text-generation-lstm"]
 
 
 @pytest.mark.notebooks
@@ -81,6 +89,7 @@ def test_chapter_runs(sandbox, name):
             ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
         ]:
             cell.source = cell.source.replace(long, short)
+        cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
     for cell in nb.cells:
