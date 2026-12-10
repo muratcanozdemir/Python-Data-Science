@@ -2,12 +2,32 @@
 
 Machine-learning projects as a [Jupyter Book](https://jupyterbook.org/), published at <https://muratcanozdemir.github.io/Python-Data-Science/>.
 
-## Build the site
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/pyds/` | The code behind each chapter |
+| `book/chapters/` | One notebook per project, with stored outputs |
+| `tests/` | Unit tests for `pyds`, and checks on the notebooks |
+
+## Develop
+
+Needs [uv](https://docs.astral.sh/uv/). Python 3.13 and exact versions are pinned by `.python-version` and `uv.lock`.
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r book/requirements.txt
-jupyter-book build book          # open book/_build/html/index.html
+uv sync --all-groups
+uv run pytest                      # add -m "not notebooks" for the quick set
+uv run ruff check . && uv run ruff format --check .
+```
+
+## Build the site
+
+Needs Node.js as well.
+
+```bash
+cd book
+uv run jupyter-book start          # live preview
+uv run jupyter-book build --html   # static site in book/_build/html
 ```
 
 ## Re-run the notebooks
@@ -15,10 +35,9 @@ jupyter-book build book          # open book/_build/html/index.html
 Outputs are stored in the notebooks, so this is only needed after changing code.
 
 ```bash
-pip install -r book/requirements-notebooks.txt
-jupyter nbconvert --to notebook --execute --inplace book/chapters/0[1-8]*.ipynb
+uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/0[1-8]*.ipynb
 ```
 
 Chapters 9 to 11 need data that is not included. Each explains what to provide.
 
-Pushing to `master` deploys the site with GitHub Actions (set **Settings → Pages → Source** to *GitHub Actions*).
+Pushing to `master` tests the code, builds the book and deploys it with GitHub Actions.

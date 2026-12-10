@@ -1,0 +1,30 @@
+version: 1
+project:
+  title: Python Data Science
+  authors:
+    - name: Murat Can Ozdemir
+  github: https://github.com/muratcanozdemir/Python-Data-Science
+  license: GPL-3.0-only
+  toc:
+    - file: intro.md
+    - title: Exploring data
+      children:
+        - file: chapters/01-benefit-claims.ipynb
+        - file: chapters/02-firearm-checks.ipynb
+    - title: Classic machine learning
+      children:
+        - file: chapters/03-titanic.ipynb
+        - file: chapters/04-movie-recommendations.ipynb
+        - file: chapters/05-association-rules.ipynb
+        - file: chapters/06-dbscan.ipynb
+    - title: Deep learning
+      children:
+        - file: chapters/07-bitcoin.ipynb
+        - file: chapters/08-mnist-vae.ipynb
+        - file: chapters/09-anomaly-detection.ipynb
+        - file: chapters/10-fault-diagnosis-cnn.ipynb
+        - file: chapters/11-text-generation-lstm.ipynb
+site:
+  template: book-theme
+  options:
+    logo_text: Python Data Science
