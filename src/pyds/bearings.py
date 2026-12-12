@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import scipy.io
-from scipy.signal import hilbert
+from scipy.signal import butter, hilbert, sosfiltfilt
 
 from pyds.data import fetch
 
@@ -19,6 +19,12 @@ LENGTH = SIDE * SIDE  # samples in one window
 FAULTS = ("normal", "ball", "inner race", "outer race")
 SIZES = (7, 14, 21)  # fault diameter, thousandths of an inch; each size is a different physical bearing
 LOADS = (0, 1, 2, 3)  # motor load in horsepower
+NOMINAL_RPM = {0: 1797, 1: 1772, 2: 1750, 3: 1730}  # shaft speed at each load
+
+# How often each kind of damage is struck, in multiples of the shaft speed, for the drive-end bearing (SKF 6205-2RS):
+# https://engineering.case.edu/bearingdatacenter/bearing-information
+ORDERS = {"inner race": 5.4152, "outer race": 3.5848, "ball": 4.7135, "cage": 0.39828}
+BANDS = ((500, 2000), (2000, 3500), (3500, 5500), (2000, 5500))  # candidate pass bands in Hz
 
 
 @dataclass(frozen=True)
@@ -164,7 +170,33 @@ def envelope_spectrum(segments, top=600.0):
     return np.log(spectrum / np.linalg.norm(spectrum, axis=1, keepdims=True) + 1e-6)
 
 
-def splits(signals, how, fault_only=False, seed=0):
+def fault_peaks(segments, rpm):
+    """How far the envelope spectrum stands out where each kind of damage would put it.
+
+    One column for each of the first four harmonics of the inner race, outer race and ball frequencies,
+    then the cage frequency and the first two harmonics of the shaft. Each is the log of the highest value
+    within 2% (at least one bin) of that frequency, over the median up to 700 Hz.
+    """
+    envelope = np.abs(hilbert(segments, axis=1))
+    spectrum = np.abs(np.fft.rfft(envelope - envelope.mean(axis=1, keepdims=True), axis=1))
+    frequency = np.fft.rfftfreq(segments.shape[1], 1 / RATE)
+    floor = np.median(spectrum[:, (frequency > 0) & (frequency <= 700)], axis=1)
+    orders = [k * ORDERS[fault] for fault in ("inner race", "outer race", "ball") for k in (1, 2, 3, 4)]
+    orders += [ORDERS["cage"], 1, 2]
+    columns = []
+    for order in orders:
+        centre = order * rpm / 60
+        half = max(0.02 * centre, frequency[1])
+        columns.append(spectrum[:, np.abs(frequency - centre) <= half].max(axis=1) / floor)
+    return np.log(np.stack(columns, axis=1))
+
+
+def bandpass(segments, band):
+    """Keep only the frequencies between band[0] and band[1] Hz, without shifting anything in time."""
+    return sosfiltfilt(butter(4, band, "bandpass", fs=RATE, output="sos"), segments, axis=1)
+
+
+def splits(signals, how, fault_only=False, seed=0, features=None):
     """Training and test windows, one tuple (train, train labels, test, test labels, classes) per fold.
 
     how:
@@ -175,6 +207,7 @@ def splits(signals, how, fault_only=False, seed=0):
 
     `fault_only` asks which part is damaged (three classes) instead of which of the ten conditions this is.
     "size" always does: there is one healthy bearing and each size is a separate condition.
+    `features` turns one recording's windows into what is returned instead of them: features(windows, recording).
     """
     fault_only = fault_only or how == "size"
     chosen = {r: s for r, s in signals.items() if not (fault_only and r.fault == "normal")}
@@ -184,6 +217,8 @@ def splits(signals, how, fault_only=False, seed=0):
     def gather(recordings, **part):
         x = [windows(chosen[r], **part) for r in recordings]
         y = np.repeat([classes.index(name(r)) for r in recordings], [len(w) for w in x])
+        if features:
+            x = [features(w, r) for w, r in zip(x, recordings, strict=True)]
         return np.concatenate(x), y
 
     if how == "random":
@@ -194,7 +229,7 @@ def splits(signals, how, fault_only=False, seed=0):
     elif how == "later":
         yield *gather(chosen, stop=0.8), *gather(chosen, start=0.8), classes
     elif how in ("load", "size"):
-        for held_out in LOADS if how == "load" else SIZES:
+        for held_out in sorted({getattr(r, how) for r in chosen}):
             train = [r for r in chosen if getattr(r, how) != held_out]
             test = [r for r in chosen if getattr(r, how) == held_out]
             yield *gather(train), *gather(test), classes

@@ -23,6 +23,12 @@ def chronos_quantiles(histories, horizon, levels=LEVELS):
     return np.stack([np.tile(np.quantile(h[-24:], levels), (horizon, 1)) for h in histories])
 """
 
+STAND_IN_EMBEDDINGS = """
+import numpy as np
+def chronos_embeddings(series):
+    return np.array([np.quantile(s, [0.1, 0.5, 0.9]) for s in series])
+"""
+
 # Stands in for the bearing recordings: noise, long enough to be cut into windows both ways.
 STAND_IN_BEARINGS = """
 import numpy as np
@@ -93,6 +99,7 @@ def test_chapter_runs(sandbox, name):
         ]:
             cell.source = cell.source.replace(long, short)
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
+        cell.source = cell.source.replace("from pyds.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS)
         cell.source = cell.source.replace('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
