@@ -41,6 +41,11 @@ jobs:
         working-directory: book
         env:
           BASE_URL: /${{ github.event.repository.name }}
+      - name: Add the shared project-site theme
+        run: |
+          find book/_build/html -name '*.html' -exec sed -i \
+            's#</head>#<link rel="stylesheet" href="/theme/v1/myst.css"><script src="/theme/v1/bar.js" defer></script></head>#' {} +
+          grep -q '/theme/v1/myst.css' book/_build/html/index.html
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/master'
         with:
