@@ -40,11 +40,11 @@ Every Monday, `.github/workflows/ledger.yml` scores the forecasts whose outcome 
 Outputs are stored in the notebooks, so this is only needed after changing code.
 
 ```bash
-uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/{0[1-8],10,11}*.ipynb
+uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/*.ipynb
 ```
 
 Chapters 2, 7 and 10 download the [Chronos-2](https://huggingface.co/amazon/chronos-2) weights (about 500 MB) the first time.
 
-Chapter 9 needs data that is not included, and explains what to provide. Chapter 10 downloads the bearing recordings (about 140 MB). Chapters 8, 10 and 11 train for a long time on a CPU: allow several hours for the three.
+Chapter 9 downloads the pump recordings (about 4 MB). Chapter 10 downloads the bearing recordings (about 140 MB). Chapters 8, 10 and 11 train for a long time on a CPU: allow several hours for the three.
 
 Pushing to `master` tests the code, builds the book and deploys it with GitHub Actions.

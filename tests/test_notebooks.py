@@ -4,15 +4,12 @@ import hashlib
 import shutil
 
 import nbformat
-import numpy as np
-import pandas as pd
 import pytest
 from nbclient import NotebookClient
 
 from conftest import ROOT
 
 CHAPTERS = sorted((ROOT / "book/chapters").glob("*.ipynb"))
-NOT_EXECUTED = ("09-",)
 OFFLINE = ["01-benefit-claims", "05-association-rules", "06-dbscan"]
 
 # Stands in for the pretrained model, so the test needs no download: it repeats each series' recent quantiles.
@@ -27,6 +24,17 @@ STAND_IN_EMBEDDINGS = """
 import numpy as np
 def chronos_embeddings(series):
     return np.array([np.quantile(s, [0.1, 0.5, 0.9]) for s in series])
+"""
+
+# Stands in for the pump recordings: noise, with a shift in the middle of what is scored.
+STAND_IN_PUMP = """
+import numpy as np
+def load_skab(folder):
+    rng = np.random.default_rng(0)
+    labels = np.zeros(700, int)
+    labels[500:600] = 1
+    return {f"valve1/{i}.csv": (rng.standard_normal((700, 8)) + 3 * labels[:, None], labels) for i in range(2)}
+runs = load_skab(None)
 """
 
 # Stands in for the bearing recordings: noise, long enough to be cut into windows both ways.
@@ -49,10 +57,7 @@ def test_committed_outputs(path):
     cells = code_cells(path)
     outputs = [o for c in cells for o in c.outputs]
     assert not [o for o in outputs if o.output_type == "error"]
-    if path.name.startswith(NOT_EXECUTED):
-        assert not outputs
-    else:
-        assert all(c.execution_count for c in cells)
+    assert all(c.execution_count for c in cells)
 
 
 def test_book_lists_every_chapter():
@@ -66,14 +71,7 @@ def sandbox(tmp_path_factory):
     """A copy of the chapters beside small made-up datasets."""
     book = tmp_path_factory.mktemp("book")
     shutil.copytree(ROOT / "book/chapters", book / "chapters")
-    shutil.copytree(ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("cwru", "*.zip", "*.txt"))
-    rng = np.random.default_rng(0)
-
-    sensors = pd.DataFrame(rng.normal(size=(600, 61)), columns=[f"x{i}" for i in range(1, 62)])
-    sensors.insert(0, "y", (rng.random(600) < 0.05).astype(int))
-    sensors.insert(0, "time", range(600))
-    sensors.to_csv(book / "data/processminer.csv", index=False)
-
+    shutil.copytree(ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("cwru", "skab", "*.zip", "*.txt"))
     # Stands in for the Shakespeare download, so the test needs no network.
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
     lines[0] = "Q!?"  # characters found only in the training slice, as in real text
@@ -101,6 +99,7 @@ def test_chapter_runs(sandbox, name):
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
         cell.source = cell.source.replace("from pyds.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS)
         cell.source = cell.source.replace('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS)
+        cell.source = cell.source.replace('runs = load_skab("../data/skab")', STAND_IN_PUMP)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
     for cell in nb.cells:
