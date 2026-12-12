@@ -17,6 +17,16 @@ def _pipeline():
     return Chronos2Pipeline.from_pretrained(MODEL, revision=REVISION, device_map="cpu")
 
 
+def chronos_embeddings(series):
+    """What the model's encoder makes of each series, averaged over its patches. Returns (series, width)."""
+    import torch
+
+    inputs = [torch.tensor(np.array(s, dtype=np.float32)) for s in series]
+    embedded, _ = _pipeline().embed(inputs, batch_size=64)
+    # the last two tokens are not patches of the series
+    return np.stack([e[0, :-2].mean(axis=0).numpy() for e in embedded])
+
+
 def chronos_quantiles(histories, horizon, levels=LEVELS):
     """Forecast each history on its own. Returns (histories, horizon, levels)."""
     import torch

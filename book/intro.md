@@ -18,7 +18,7 @@ Four more additions ask whether the results can be relied on:
 
 - **[Forecast ledger](ledger.md)**: Bitcoin forecasts committed before their outcomes exist, then scored.
 - **[Honest ranges](chapters/02-firearm-checks.ipynb)**: correcting each forecast's range from its own past misses takes Chronos-2 from 81% to 86% coverage of a nominal 90%.
-- **[Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb)**: a network that is 99.6% right on a random split is 23% right on a bearing it has not seen.
+- **[Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb)**: a network that is 99.6% right on a random split is 23% right on a bearing it has not seen. Reading the envelope spectrum instead, it gets 62%, about level with the classical method.
 - **[From a score to a decision](chapters/03-titanic.ipynb)**: calibrated probabilities, and a threshold set by what each mistake costs.
 
 ## All projects

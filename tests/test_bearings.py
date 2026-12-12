@@ -1,7 +1,19 @@
 import numpy as np
 import pytest
 
-from pyds.bearings import LENGTH, RATE, RECORDINGS, SIZES, envelope_spectrum, splits, to_images, windows
+from pyds.bearings import (
+    LENGTH,
+    ORDERS,
+    RATE,
+    RECORDINGS,
+    SIZES,
+    bandpass,
+    envelope_spectrum,
+    fault_peaks,
+    splits,
+    to_images,
+    windows,
+)
 
 
 def test_forty_recordings_ten_conditions():
@@ -63,3 +75,35 @@ def test_later_part_shares_no_samples_but_the_random_split_does(signals):
     assert not np.intersect1d(train, test).size
     ((train, _, test, _, _),) = splits(signals, "random")
     assert np.intersect1d(train, test).size
+
+
+@pytest.mark.parametrize(("fault", "column"), [("inner race", 0), ("outer race", 4), ("ball", 8)])
+def test_fault_peaks_point_at_the_damaged_part(fault, column):
+    t = np.arange(LENGTH) / RATE
+    rate = ORDERS[fault] * 1750 / 60
+    signal = (1 + np.cos(2 * np.pi * rate * t)) * np.sin(2 * np.pi * 3000 * t)
+    noise = 0.01 * np.random.default_rng(0).standard_normal(LENGTH)
+    assert fault_peaks((signal + noise)[None], 1750)[0].argmax() == column
+
+
+def test_bandpass_keeps_only_the_band():
+    t = np.arange(LENGTH) / RATE
+    inside, outside = np.sin(2 * np.pi * 3000 * t), np.sin(2 * np.pi * 200 * t)
+    kept = bandpass((inside + outside)[None], (2000, 3500))[0]
+    assert np.abs(kept - inside)[200:-200].max() < 0.05
+
+
+def test_features_replace_windows_recording_by_recording(signals):
+    def number(segments, recording):
+        return np.full((len(segments), 1), recording.number)
+
+    for (train, train_y, *_), (plain, plain_y, *_) in zip(
+        splits(signals, "size", features=number), splits(signals, "size"), strict=True
+    ):
+        assert (train[:, 0] == plain[:, 0] // 100_000).all()
+        assert (train_y == plain_y).all()
+
+
+def test_folds_cover_only_the_sizes_present(signals):
+    two = {r: s for r, s in signals.items() if r.size in (7, 14)}
+    assert len(list(splits(two, "size"))) == 2
