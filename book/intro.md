@@ -14,11 +14,12 @@ Five projects now carry on past where they stopped. Each pits an older method ag
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | VAE: 191.8 | Flow matching: **11.6** | Yes, by a wide margin (distance from real digits) |
 | [Text generation](chapters/11-text-generation-lstm.ipynb) | LSTM: 2.56 | Small Transformer: 2.57 | No: a tie (bits per character) |
 
-Four more additions ask whether the results can be relied on:
+Five more additions ask whether the results can be relied on:
 
 - **[Forecast ledger](ledger.md)**: Bitcoin forecasts committed before their outcomes exist, then scored.
 - **[Honest ranges](chapters/02-firearm-checks.ipynb)**: correcting each forecast's range from its own past misses takes Chronos-2 from 81% to 86% coverage of a nominal 90%.
 - **[Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb)**: a network that is 99.6% right on a random split is 23% right on a bearing it has not seen. Reading the envelope spectrum instead, it gets 62%, about level with the classical method.
+- **[Spotting faults](chapters/09-anomaly-detection.ipynb)**: on a water pump, the best detector's F1 is 0.77, and leaving the alarm on all the time gets 0.70.
 - **[From a score to a decision](chapters/03-titanic.ipynb)**: calibrated probabilities, and a threshold set by what each mistake costs.
 
 ## All projects
@@ -33,7 +34,7 @@ Four more additions ask whether the results can be relied on:
 | [Density-based clustering](chapters/06-dbscan.ipynb) | Discrete DBSCAN | yes |
 | [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Recurrent network, volatility forecasting | yes |
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | Variational autoencoder, flow matching | yes |
-| [Paper breaks](chapters/09-anomaly-detection.ipynb) | Anomaly detection with an autoencoder | no: data on request |
+| [Pump faults](chapters/09-anomaly-detection.ipynb) | Anomaly detection: control chart, PCA, autoencoders | yes |
 | [Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb) | Convolutional network, leakage-free evaluation | yes |
 | [Text generation](chapters/11-text-generation-lstm.ipynb) | LSTM and Transformer | yes |
 

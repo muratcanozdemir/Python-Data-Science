@@ -1,36 +1,57 @@
 import numpy as np
-import pandas as pd
+import pytest
 
-from pyds.anomaly import best_threshold, build_autoencoder, curve_shift, prepare, reconstruction_error
-
-
-def test_curve_shift_marks_the_rows_before_and_drops_the_event():
-    df = pd.DataFrame({"y": [0, 0, 0, 1, 0, 0], "row": range(6)})
-    shifted = curve_shift(df, 2)
-    assert shifted["row"].tolist() == [0, 1, 2, 4, 5]
-    assert shifted["y"].tolist() == [0, 1, 1, 0, 0]
-
-
-def test_curve_shift_leaves_the_input_alone():
-    df = pd.DataFrame({"y": [0, 1]})
-    curve_shift(df, 1)
-    assert df["y"].tolist() == [0, 1]
+from pyds.anomaly import (
+    FIT,
+    TRAIN,
+    autoencoder,
+    conv_autoencoder,
+    evaluate,
+    pca_error,
+    score_run,
+    t_squared,
+)
+from pyds.skab import FILES
 
 
-def test_scaler_is_fitted_on_normal_training_rows():
+@pytest.fixture(scope="module")
+def sensors():
+    """Three sensors that move together, then one breaks away after row 500."""
     rng = np.random.default_rng(0)
-    df = pd.DataFrame(rng.normal(5, 3, (500, 4)), columns=list("abcd")).assign(y=(rng.random(500) < 0.1).astype(int))
-    (x_train, y_train), (x_valid, _), (x_test, _) = prepare(df)
-    np.testing.assert_allclose(x_train[y_train == 0].mean(axis=0), 0, atol=1e-9)
-    assert len(x_train) + len(x_valid) + len(x_test) == len(df)
+    common = rng.standard_normal(700)
+    x = np.stack([common + 0.1 * rng.standard_normal(700) for _ in range(3)], axis=1)
+    x[500:, 0] += 5
+    return x
 
 
-def test_threshold_separates_clear_outliers():
-    error = np.array([0.1, 0.2, 0.3, 5.0, 6.0])
-    y = np.array([0, 0, 0, 1, 1])
-    np.testing.assert_array_equal(error >= best_threshold(y, error), y.astype(bool))
+@pytest.mark.parametrize("detector", [t_squared, pca_error])
+def test_a_clear_fault_scores_above_the_threshold(sensors, detector):
+    scores, threshold = score_run(sensors, detector)
+    assert len(scores) == len(sensors) - TRAIN
+    assert (scores[500 - TRAIN :] > threshold).mean() > 0.95
+    assert (scores[: 500 - TRAIN] > threshold).mean() < 0.1
 
 
-def test_autoencoder_shapes():
-    x = np.random.default_rng(0).random((6, 9))
-    assert reconstruction_error(build_autoencoder(9), x).shape == (6,)
+@pytest.mark.parametrize("detector", [autoencoder, conv_autoencoder])
+def test_networks_score_every_row(sensors, detector):
+    scores = detector(sensors[:FIT], sensors, epochs=1)
+    assert scores.shape == (len(sensors),)
+    assert np.isfinite(scores).all()
+
+
+def test_nothing_after_training_changes_the_threshold(sensors):
+    changed = sensors.copy()
+    changed[TRAIN:] += 100
+    assert score_run(changed, t_squared)[1] == score_run(sensors, t_squared)[1]
+
+
+def test_flagging_everything_misses_nothing_and_raises_every_false_alarm():
+    truth = [np.array([0, 1, 1, 1]), np.array([0, 0, 1, 1])]
+    result = evaluate(truth, [np.ones(4), np.ones(4)])
+    assert result["missed alarms"] == 0
+    assert result["false alarms"] == 1
+    assert result["F1"] == pytest.approx(2 * 5 / (2 * 5 + 3))
+
+
+def test_benchmark_lists_34_recordings():
+    assert len(FILES) == len(set(FILES.values())) == 34

@@ -110,7 +110,7 @@ dmypy.json
 book/_build/
 .coverage
 book/data/ml-100k.zip
-book/data/processminer.csv
+book/data/skab/
 book/data/cwru/
 book/data/tweets.txt
 __pycache__/
