@@ -30,6 +30,7 @@ project:
         - file: chapters/12-few-labels.ipynb
         - file: chapters/13-intents.ipynb
         - file: chapters/15-search.ipynb
+        - file: chapters/17-citations.ipynb
 site:
   template: book-theme
   options:

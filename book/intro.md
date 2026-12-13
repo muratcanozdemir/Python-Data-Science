@@ -38,6 +38,10 @@ On a [random test of two e-mail campaigns](chapters/14-uplift.ipynb), ranking cu
 
 With [simulated jet engines](chapters/16-survival.ipynb), most of which have not failed yet, **survival analysis** (which learns from those too) tied with plain regression on the failed ones when these were a random sample. In a fleet seen on one day, where the short-lived engines fail first, it was ahead: **20.0** flights of error against 22.9 with boosted trees, and 21.8 against 28.5 with linear models. That second case was tried after seeing the first.
 
+## Does it matter what a paper cites?
+
+To tell [which subject an arXiv paper is in](chapters/17-citations.ipynb), its title and abstract alone are right **55.8%** of the time, and its citations alone 67.1%. A **graph network**, which learns from both, gets **71.8%**. A plain network whose answers are spread along citations afterwards gets 70.2%.
+
 ## Can newer search beat word matching?
 
 Asked to [find the research abstracts that bear on a claim](chapters/15-search.ipynb), word matching (BM25) scores **0.665** (nDCG@10) and a small encoder trained for search **0.713**. Combining the two, or having a second model reread the best results, added nothing measurable, and the rereading costs about 60 times as much per search.
@@ -54,6 +58,7 @@ Asked to [find the research abstracts that bear on a claim](chapters/15-search.i
 | [Density-based clustering](chapters/06-dbscan.ipynb) | Discrete DBSCAN | yes |
 | [E-mail targeting](chapters/14-uplift.ipynb) | Uplift modelling on a randomised test | yes |
 | [Engine life](chapters/16-survival.ipynb) | Survival analysis and regression on censored data | yes |
+| [Paper subjects](chapters/17-citations.ipynb) | Graph neural network, label propagation, correct and smooth | yes |
 | [Scientific search](chapters/15-search.ipynb) | BM25, dense retrieval, fusion, reranking | yes |
 | [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Recurrent network, volatility forecasting | yes |
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | Variational autoencoder, flow matching | yes |

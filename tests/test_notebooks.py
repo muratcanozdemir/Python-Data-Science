@@ -188,6 +188,22 @@ def build_spectrum_cnn(length, classes):
 """
 
 
+# Stands in for the citation graph: papers that mostly cite their own subject, with words that hint at it.
+STAND_IN_PAPERS = """
+import numpy as np
+from pyds.graph import PARTS
+def load_arxiv(folder):
+    rng = np.random.default_rng(0)
+    labels = rng.integers(0, 4, 400)
+    pairs = rng.integers(0, 400, (2, 20_000))
+    citations = pairs[:, labels[pairs[0]] == labels[pairs[1]]][:, :2000]
+    features = (rng.standard_normal((400, 8)) + 0.5 * np.eye(8)[labels]).astype(np.float32)
+    split = dict(zip(PARTS, np.split(rng.permutation(400), [200, 300])))
+    return features, labels, citations, split
+features, labels, citations, split = load_arxiv(None)
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -215,7 +231,7 @@ def sandbox(tmp_path_factory):
         ROOT / "book/data",
         book / "data",
         ignore=shutil.ignore_patterns(
-            "banking77", "cwru", "eurosat", "cmapss", "hillstrom", "scifact", "skab", "*.zip", "*.txt"
+            "banking77", "cwru", "eurosat", "arxiv", "cmapss", "hillstrom", "scifact", "skab", "*.zip", "*.txt"
         ),
     )
     # Stands in for the Shakespeare download, so the test needs no network.
@@ -236,6 +252,7 @@ RUNNABLE = [
     "14-uplift",
     "15-search",
     "16-survival",
+    "17-citations",
 ]
 
 
@@ -260,6 +277,8 @@ def test_chapter_runs(sandbox, name):
             ("predictions[100, method, s]", "predictions[10, method, s]"),
             ("REPEATS = 20", "REPEATS = 1"),
             ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+            ("EPOCHS = 300", "EPOCHS = 3"),
+            ("WIDTH = 256", "WIDTH = 16"),
             ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
             ("SHARES = (0.0, 0.5, 0.8, 0.9)", "SHARES = (0.0, 0.8)"),
         ]:
@@ -274,6 +293,9 @@ def test_chapter_runs(sandbox, name):
         cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
         cell.source = cell.source.replace('splits = load_banking77("../data/banking77")', STAND_IN_BANKING)
         cell.source = cell.source.replace('customers = load_hillstrom("../data/hillstrom")', STAND_IN_HILLSTROM)
+        cell.source = cell.source.replace(
+            'features, labels, citations, split = load_arxiv("../data/arxiv")', STAND_IN_PAPERS
+        )
         cell.source = cell.source.replace('data = load_cmapss("../data/cmapss")', STAND_IN_ENGINES)
         cell.source = cell.source.replace('documents, ids, splits = load_scifact("../data/scifact")', STAND_IN_SEARCH)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
