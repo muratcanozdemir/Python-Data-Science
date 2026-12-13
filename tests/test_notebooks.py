@@ -66,6 +66,30 @@ def load_dinov2():
 backbone = load_dinov2().eval()
 """
 
+# Stands in for Banking77 and for the sentence encoder: made-up queries, and a tiny network with random weights.
+STAND_IN_BANKING = """
+import pathlib, tempfile
+import numpy as np
+import torch
+from transformers import BertConfig, BertModel, BertTokenizerFast
+import pyds.intents
+words = [f"word{i}" for i in range(12)]
+vocabulary = pathlib.Path(tempfile.mkdtemp()) / "vocab.txt"
+vocabulary.write_text(chr(10).join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *words]))
+small = BertTokenizerFast(str(vocabulary))
+def load_encoder():
+    torch.manual_seed(0)
+    config = BertConfig(vocab_size=len(small), hidden_size=16, num_hidden_layers=1, num_attention_heads=2)
+    return small, BertModel(config).eval()
+pyds.intents.load_encoder = load_encoder
+kinds = ["card_arrival", "card_delivery_estimate", "lost_or_stolen_card"]
+rows = [(f"{words[k]} {words[3 + i % 9]}", kinds[k]) for k in range(3) for i in range(30)]
+def load_banking77(folder):
+    texts, intents = [t for t, _ in rows], np.array([k for _, k in rows])
+    return {"train": (texts, intents), "test": (texts[::2], intents[::2])}
+splits = load_banking77(None)
+"""
+
 
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
@@ -91,7 +115,9 @@ def sandbox(tmp_path_factory):
     book = tmp_path_factory.mktemp("book")
     shutil.copytree(ROOT / "book/chapters", book / "chapters")
     shutil.copytree(
-        ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("cwru", "eurosat", "skab", "*.zip", "*.txt")
+        ROOT / "book/data",
+        book / "data",
+        ignore=shutil.ignore_patterns("banking77", "cwru", "eurosat", "skab", "*.zip", "*.txt"),
     )
     # Stands in for the Shakespeare download, so the test needs no network.
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
@@ -107,6 +133,7 @@ RUNNABLE = [
     "10-fault-diagnosis-cnn",
     "11-text-generation-lstm",
     "12-few-labels",
+    "13-intents",
 ]
 
 
@@ -126,6 +153,8 @@ def test_chapter_runs(sandbox, name):
             ("SIZES = (10, 100, 1000)", "SIZES = (5, 10)"),
             ("SCRATCH_STEPS = {10: 600, 100: 1200, 1000: 4700}", "SCRATCH_STEPS = {5: 1, 10: 1}"),
             ("TUNE_STEPS = {10: 150, 100: 500, 1000: 1500}", "TUNE_STEPS = {5: 1, 10: 1}"),
+            ("RANK, RATE, EPOCHS = 8, 2e-4, 10", "RANK, RATE, EPOCHS = 2, 2e-4, 1"),
+            ("TIMED = 500", "TIMED = 20"),
             ("predictions[100, method, s]", "predictions[10, method, s]"),
         ]:
             cell.source = cell.source.replace(long, short)
@@ -135,6 +164,7 @@ def test_chapter_runs(sandbox, name):
         cell.source = cell.source.replace('runs = load_skab("../data/skab")', STAND_IN_PUMP)
         cell.source = cell.source.replace('images, labels, classes = load_eurosat("../data/eurosat")', STAND_IN_EUROSAT)
         cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
+        cell.source = cell.source.replace('splits = load_banking77("../data/banking77")', STAND_IN_BANKING)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
     for cell in nb.cells:

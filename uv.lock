@@ -2627,6 +2627,7 @@ dependencies = [
     { name = "statsmodels" },
     { name = "tensorflow", marker = "platform_machine != 'x86_64' or sys_platform != 'linux'" },
     { name = "tensorflow-cpu", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "threadpoolctl" },
     { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
     { name = "transformers" },
@@ -2659,6 +2660,7 @@ requires-dist = [
     { name = "statsmodels", specifier = ">=0.15" },
     { name = "tensorflow", marker = "platform_machine != 'x86_64' or sys_platform != 'linux'", specifier = ">=2.22" },
     { name = "tensorflow-cpu", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = ">=2.22" },
+    { name = "threadpoolctl", specifier = ">=3.6" },
     { name = "torch", specifier = ">=2.7", index = "https://download.pytorch.org/whl/cpu" },
     { name = "transformers", specifier = ">=5" },
 ]

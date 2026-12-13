@@ -18,6 +18,7 @@ dependencies = [
     "statsmodels>=0.15",
     "tensorflow-cpu>=2.22; sys_platform == 'linux' and platform_machine == 'x86_64'",
     "tensorflow>=2.22; sys_platform != 'linux' or platform_machine != 'x86_64'",
+    "threadpoolctl>=3.6",
     "torch>=2.7",
     "transformers>=5",
 ]

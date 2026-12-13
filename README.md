@@ -45,6 +45,6 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book
 
 Chapters 2, 7 and 10 download the [Chronos-2](https://huggingface.co/amazon/chronos-2) weights (about 500 MB) the first time.
 
-Chapter 9 downloads the pump recordings (about 4 MB). Chapter 10 downloads the bearing recordings (about 140 MB). Chapter 12 downloads the EuroSAT images and the [DINOv2-small](https://huggingface.co/facebook/dinov2-small) weights (about 90 MB each). Chapters 8, 10, 11 and 12 train for a long time on a CPU: allow several hours for the four.
+Chapter 9 downloads the pump recordings (about 4 MB). Chapter 10 downloads the bearing recordings (about 140 MB). Chapter 12 downloads the EuroSAT images and the [DINOv2-small](https://huggingface.co/facebook/dinov2-small) weights (about 90 MB each). Chapter 13 downloads the Banking77 queries (about 1 MB) and the [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) weights (about 90 MB). Chapters 8, 10, 11, 12 and 13 train for a long time on a CPU: allow several hours for the five.
 
 Pushing to `master` tests the code, builds the book and deploys it with GitHub Actions.

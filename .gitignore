@@ -113,6 +113,7 @@ book/data/ml-100k.zip
 book/data/skab/
 book/data/cwru/
 book/data/eurosat/
+book/data/banking77/
 book/data/tweets.txt
 __pycache__/
 .ipynb_checkpoints/
