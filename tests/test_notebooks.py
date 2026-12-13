@@ -10,7 +10,6 @@ from nbclient import NotebookClient
 from conftest import ROOT
 
 CHAPTERS = sorted((ROOT / "book/chapters").glob("*.ipynb"))
-OFFLINE = ["01-benefit-claims", "05-association-rules", "06-dbscan"]
 
 # Stands in for the pretrained model, so the test needs no download: it repeats each series' recent quantiles.
 STAND_IN_MODEL = """
@@ -204,6 +203,62 @@ features, labels, citations, split = load_arxiv(None)
 """
 
 
+# Stands in for the Titanic passengers: random people, with women and first class surviving more often.
+STAND_IN_TITANIC = """
+import numpy as np
+import pandas as pd
+rng = np.random.default_rng(0)
+sex, pclass = rng.choice(["female", "male"], 300), rng.integers(1, 4, 300)
+data = pd.DataFrame(
+    {
+        "survived": (rng.random(300) < 0.2 + 0.5 * (sex == "female") + 0.1 * (pclass == 1)).astype(int),
+        "pclass": pclass,
+        "sex": sex,
+        "age": rng.uniform(1, 80, 300),
+        "fare": rng.gamma(2, 20, 300),
+        "sibsp": rng.integers(0, 3, 300),
+        "parch": rng.integers(0, 3, 300),
+    }
+)
+"""
+
+# Stands in for MovieLens: the same archive layout, holding random ratings of 80 films by 60 users.
+STAND_IN_MOVIELENS = """
+import functools, pathlib, tempfile, zipfile
+import numpy as np
+archive = pathlib.Path(tempfile.mkdtemp()) / "ml-100k.zip"
+rng = np.random.default_rng(0)
+train_rows, test_rows = [], []
+for user in range(1, 61):
+    for n, item in enumerate(rng.permutation(80)[:30]):
+        row = f"{user}\\t{item + 1}\\t{rng.integers(1, 6)}\\t0"
+        (test_rows if n < 10 else train_rows).append(row)
+with zipfile.ZipFile(archive, "w") as z:
+    z.writestr("ml-100k/ua.base", chr(10).join(train_rows))
+    z.writestr("ml-100k/ua.test", chr(10).join(test_rows))
+rec.ratings_matrix = functools.partial(rec.ratings_matrix, shape=(60, 80))
+"""
+
+# Stands in for the price download: a random walk over the same days.
+STAND_IN_PRICES = """
+import numpy as np
+days = pd.date_range("2017-01-01", "2026-11-30")
+prices = pd.Series(1000 * np.exp(np.random.default_rng(0).normal(0, 0.03, len(days)).cumsum()), index=days, name="usd")
+"""
+
+# Stands in for MNIST: faint noise with a bright row that gives the digit away.
+STAND_IN_MNIST = """
+def stand_in_mnist():
+    rng = np.random.default_rng(0)
+    def part(count):
+        labels = np.arange(count) % 10
+        images = rng.integers(0, 40, (count, 28, 28), dtype=np.uint8)
+        images[np.arange(count), 2 * labels + 4] = 255
+        return images, labels
+    return part(200), part(100)
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -241,65 +296,111 @@ def sandbox(tmp_path_factory):
     return book
 
 
-RUNNABLE = [
-    *OFFLINE,
-    "02-firearm-checks",
-    "09-anomaly-detection",
-    "10-fault-diagnosis-cnn",
-    "11-text-generation-lstm",
-    "12-few-labels",
-    "13-intents",
-    "14-uplift",
-    "15-search",
-    "16-survival",
-    "17-citations",
-]
+CHRONOS = ("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
+
+# What makes each chapter small enough to test: text in its code, and what goes there instead.
+# Every entry has to be found, so that a chapter cannot change and quietly start training or downloading in full.
+SHORTCUTS = {
+    "02-firearm-checks": [CHRONOS],
+    "03-titanic": [('data = fetch_openml("titanic", version=1, as_frame=True).frame', STAND_IN_TITANIC)],
+    "04-movie-recommendations": [('archive = rec.fetch_movielens("../data/ml-100k.zip")', STAND_IN_MOVIELENS)],
+    "05-association-rules": [],
+    "06-dbscan": [],
+    "07-bitcoin": [
+        CHRONOS,
+        (
+            'prices = pd.read_csv(url, names=["date", "usd"], parse_dates=["date"]).set_index("date")["usd"]',
+            STAND_IN_PRICES,
+        ),
+        ("epochs=100", "epochs=2"),
+    ],
+    "08-mnist-vae": [
+        ("keras.datasets.mnist.load_data()", "stand_in_mnist()"),
+        ("keras.utils.set_random_seed(237)", "keras.utils.set_random_seed(237)\n" + STAND_IN_MNIST),
+        ("epochs=10", "epochs=1"),
+        ("epochs=15", "epochs=1"),
+        ("epochs=3", "epochs=1"),
+        ("N = 10_000", "N = 100"),
+    ],
+    "09-anomaly-detection": [
+        ('runs = load_skab("../data/skab")', STAND_IN_PUMP),
+        ("epochs=100", "epochs=2"),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+    ],
+    "10-fault-diagnosis-cnn": [
+        ('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS),
+        ("from pyds.cnn import build_cnn", STAND_IN_CNN),
+        ("from pyds.cnn import build_spectrum_cnn", STAND_IN_SPECTRUM_CNN),
+        ("from pyds.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS),
+        ("EPOCHS = 10", "EPOCHS = 1"),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+    ],
+    "11-text-generation-lstm": [
+        ("EPOCHS = 20", "EPOCHS = 1"),
+        ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
+        # the chapter checks its download: point the check at the stand-in corpus, and score fewer characters
+        ("6fb458f1232090904fb40fe944165e91", "CORPUS_MD5"),
+        ("20_000", "50"),
+    ],
+    "12-few-labels": [
+        ('images, labels, classes = load_eurosat("../data/eurosat")', STAND_IN_EUROSAT),
+        ("backbone = load_dinov2().eval()", STAND_IN_DINOV2),
+        ("TEST_PER_CLASS = 500", "TEST_PER_CLASS = 5"),
+        ("SIZES = (10, 100, 1000)", "SIZES = (5, 10)"),
+        ("SCRATCH_STEPS = {10: 600, 100: 1200, 1000: 4700}", "SCRATCH_STEPS = {5: 1, 10: 1}"),
+        ("TUNE_STEPS = {10: 150, 100: 500, 1000: 1500}", "TUNE_STEPS = {5: 1, 10: 1}"),
+        ("predictions[100, method, s]", "predictions[10, method, s]"),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+    ],
+    "13-intents": [
+        ('splits = load_banking77("../data/banking77")', STAND_IN_BANKING),
+        ("RANK, RATE, EPOCHS = 8, 2e-4, 10", "RANK, RATE, EPOCHS = 2, 2e-4, 1"),
+        ("TIMED = 500", "TIMED = 20"),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+    ],
+    "14-uplift": [
+        ('customers = load_hillstrom("../data/hillstrom")', STAND_IN_HILLSTROM),
+        ("REPEATS = 20", "REPEATS = 1"),
+    ],
+    "15-search": [('documents, ids, splits = load_scifact("../data/scifact")', STAND_IN_SEARCH)],
+    "16-survival": [
+        ('data = load_cmapss("../data/cmapss")', STAND_IN_ENGINES),
+        ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
+        ("SHARES = (0.0, 0.5, 0.8, 0.9)", "SHARES = (0.0, 0.8)"),
+    ],
+    "17-citations": [
+        ('features, labels, citations, split = load_arxiv("../data/arxiv")', STAND_IN_PAPERS),
+        ("EPOCHS = 300", "EPOCHS = 3"),
+        ("WIDTH = 256", "WIDTH = 16"),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+    ],
+}
+
+
+def shorten(cells, shortcuts):
+    """Apply a chapter's shortcuts to its code cells, and refuse one that matches nothing."""
+    for long, short in shortcuts:
+        matching = [c for c in cells if long in c.source]
+        assert matching, f"no code cell holds {long!r}: update SHORTCUTS"
+        for cell in matching:
+            cell.source = cell.source.replace(long, short)
+
+
+def test_every_chapter_has_its_shortcuts():
+    assert set(SHORTCUTS) == {p.stem for p in CHAPTERS}
+
+
+def test_shortcut_that_matches_nothing_is_refused():
+    cell = nbformat.v4.new_code_cell("epochs=5")
+    with pytest.raises(AssertionError, match="epochs=60"):
+        shorten([cell], [("epochs=60", "epochs=1")])
 
 
 @pytest.mark.notebooks
-@pytest.mark.parametrize("name", RUNNABLE)
+@pytest.mark.parametrize("name", SHORTCUTS)
 def test_chapter_runs(sandbox, name):
     nb = nbformat.read(sandbox / "chapters" / f"{name}.ipynb", 4)
-    for cell in nb.cells:
-        for long, short in [
-            ("epochs=100", "epochs=2"),
-            ("epochs=60", "epochs=1"),
-            ("epochs=12", "epochs=1"),
-            ("EPOCHS = 20", "EPOCHS = 1"),
-            ("EPOCHS = 10", "EPOCHS = 1"),
-            ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
-            ("TEST_PER_CLASS = 500", "TEST_PER_CLASS = 5"),
-            ("SIZES = (10, 100, 1000)", "SIZES = (5, 10)"),
-            ("SCRATCH_STEPS = {10: 600, 100: 1200, 1000: 4700}", "SCRATCH_STEPS = {5: 1, 10: 1}"),
-            ("TUNE_STEPS = {10: 150, 100: 500, 1000: 1500}", "TUNE_STEPS = {5: 1, 10: 1}"),
-            ("RANK, RATE, EPOCHS = 8, 2e-4, 10", "RANK, RATE, EPOCHS = 2, 2e-4, 1"),
-            ("TIMED = 500", "TIMED = 20"),
-            ("predictions[100, method, s]", "predictions[10, method, s]"),
-            ("REPEATS = 20", "REPEATS = 1"),
-            ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
-            ("EPOCHS = 300", "EPOCHS = 3"),
-            ("WIDTH = 256", "WIDTH = 16"),
-            ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
-            ("SHARES = (0.0, 0.5, 0.8, 0.9)", "SHARES = (0.0, 0.8)"),
-        ]:
-            cell.source = cell.source.replace(long, short)
-        cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
-        cell.source = cell.source.replace("from pyds.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS)
-        cell.source = cell.source.replace('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS)
-        cell.source = cell.source.replace("from pyds.cnn import build_cnn", STAND_IN_CNN)
-        cell.source = cell.source.replace("from pyds.cnn import build_spectrum_cnn", STAND_IN_SPECTRUM_CNN)
-        cell.source = cell.source.replace('runs = load_skab("../data/skab")', STAND_IN_PUMP)
-        cell.source = cell.source.replace('images, labels, classes = load_eurosat("../data/eurosat")', STAND_IN_EUROSAT)
-        cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
-        cell.source = cell.source.replace('splits = load_banking77("../data/banking77")', STAND_IN_BANKING)
-        cell.source = cell.source.replace('customers = load_hillstrom("../data/hillstrom")', STAND_IN_HILLSTROM)
-        cell.source = cell.source.replace(
-            'features, labels, citations, split = load_arxiv("../data/arxiv")', STAND_IN_PAPERS
-        )
-        cell.source = cell.source.replace('data = load_cmapss("../data/cmapss")', STAND_IN_ENGINES)
-        cell.source = cell.source.replace('documents, ids, splits = load_scifact("../data/scifact")', STAND_IN_SEARCH)
-    # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
-    for cell in nb.cells:
-        cell.source = cell.source.replace("6fb458f1232090904fb40fe944165e91", stand_in).replace("20_000", "50")
+    shortcuts = [(long, short.replace("CORPUS_MD5", stand_in)) for long, short in SHORTCUTS[name]]
+    shorten([c for c in nb.cells if c.cell_type == "code"], shortcuts)
     NotebookClient(nb, timeout=600, resources={"metadata": {"path": str(sandbox / "chapters")}}).execute()
