@@ -170,6 +170,24 @@ data = load_cmapss(None)
 """
 
 
+# Stands in for the two convolutional networks, which take most of the chapter's time to train even on noise.
+# The real ones are tested in test_cnn.py.
+STAND_IN_CNN = """
+import keras
+def small_network(shape, classes):
+    model = keras.Sequential([keras.Input(shape), keras.layers.Flatten(), keras.layers.Dense(classes, "softmax")])
+    model.compile(optimizer="adam", loss="categorical_crossentropy")
+    return model
+def build_cnn(classes=2):
+    return small_network((64, 64, 1), classes)
+"""
+
+STAND_IN_SPECTRUM_CNN = """
+def build_spectrum_cnn(length, classes):
+    return small_network((length, 1), classes)
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -249,6 +267,8 @@ def test_chapter_runs(sandbox, name):
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
         cell.source = cell.source.replace("from pyds.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS)
         cell.source = cell.source.replace('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS)
+        cell.source = cell.source.replace("from pyds.cnn import build_cnn", STAND_IN_CNN)
+        cell.source = cell.source.replace("from pyds.cnn import build_spectrum_cnn", STAND_IN_SPECTRUM_CNN)
         cell.source = cell.source.replace('runs = load_skab("../data/skab")', STAND_IN_PUMP)
         cell.source = cell.source.replace('images, labels, classes = load_eurosat("../data/eurosat")', STAND_IN_EUROSAT)
         cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
