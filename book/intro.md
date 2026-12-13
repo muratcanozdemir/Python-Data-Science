@@ -30,6 +30,10 @@ On [satellite images of ten kinds of land](chapters/12-few-labels.ipynb), with 1
 
 To tell [which of 77 things a bank customer is asking about](chapters/13-intents.ipynb), word counts are right **91.4%** of the time, a small pretrained sentence encoder left frozen 92.9%, and the same encoder adapted with LoRA **93.5%**. The first takes 1 ms a query on one processor thread and the other two about 7 ms, which comes to cents per million queries for all three.
 
+## Who should get the e-mail?
+
+On a [random test of two e-mail campaigns](chapters/14-uplift.ipynb), ranking customers by **uplift** (how much the e-mail changes what they do) instead of by how likely they are to buy did nothing for one campaign. For the other it added visits, but at the size of mailing fixed in advance, ranking by likeliest visitors did just as well. No method could be told from another on money.
+
 ## All projects
 
 | Project | Technique | Results shown |
@@ -40,6 +44,7 @@ To tell [which of 77 things a bank customer is asking about](chapters/13-intents
 | [Movie recommendations](chapters/04-movie-recommendations.ipynb) | Collaborative filtering, matrix factorisation | yes |
 | [Association rules](chapters/05-association-rules.ipynb) | Apriori from scratch | yes |
 | [Density-based clustering](chapters/06-dbscan.ipynb) | Discrete DBSCAN | yes |
+| [E-mail targeting](chapters/14-uplift.ipynb) | Uplift modelling on a randomised test | yes |
 | [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Recurrent network, volatility forecasting | yes |
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | Variational autoencoder, flow matching | yes |
 | [Pump faults](chapters/09-anomaly-detection.ipynb) | Anomaly detection: control chart, PCA, autoencoders | yes |
