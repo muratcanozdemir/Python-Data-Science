@@ -26,6 +26,7 @@ project:
         - file: chapters/10-fault-diagnosis-cnn.ipynb
         - file: chapters/11-text-generation-lstm.ipynb
         - file: chapters/12-few-labels.ipynb
+        - file: chapters/13-intents.ipynb
 site:
   template: book-theme
   options:

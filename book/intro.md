@@ -26,6 +26,10 @@ Five more additions ask whether the results can be relied on:
 
 On [satellite images of ten kinds of land](chapters/12-few-labels.ipynb), with 100 labelled images of each, a pretrained network fine-tuned on them is right **96%** of the time, the same network left frozen 92%, and a small one trained from scratch 90%. At 1,000 of each, training from scratch passes the frozen network.
 
+## What does more accuracy cost?
+
+To tell [which of 77 things a bank customer is asking about](chapters/13-intents.ipynb), word counts are right **91.4%** of the time, a small pretrained sentence encoder left frozen 92.9%, and the same encoder adapted with LoRA **93.5%**. The first takes 1 ms a query on one processor thread and the other two about 7 ms, which comes to cents per million queries for all three.
+
 ## All projects
 
 | Project | Technique | Results shown |
@@ -42,5 +46,6 @@ On [satellite images of ten kinds of land](chapters/12-few-labels.ipynb), with 1
 | [Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb) | Convolutional network, leakage-free evaluation | yes |
 | [Text generation](chapters/11-text-generation-lstm.ipynb) | LSTM and Transformer | yes |
 | [Land use with few labels](chapters/12-few-labels.ipynb) | Pretrained vision Transformer, transfer learning | yes |
+| [Customer intents](chapters/13-intents.ipynb) | TF-IDF, sentence embeddings, LoRA; latency and cost | yes |
 
 Each chapter is a notebook, downloadable with the button at the top of the page. The code is released under the GPL-3.0 licence, except where a chapter credits another author. Datasets keep their own terms.
