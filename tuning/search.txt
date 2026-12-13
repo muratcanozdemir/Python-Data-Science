@@ -1,0 +1,2 @@
+13:56:41 5183 documents, 809 train claims, 12 threads of 18
+13:57:06 BM25 best (None, 1.2, 0.6) {'nDCG@10': 0.6692, 'MRR@10': 0.636, 'recall@100': 0.9056}; default {'nDCG@10': 0.6683, 'MRR@10': 0.6357, 'recall@100': 0.9075}
