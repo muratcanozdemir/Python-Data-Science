@@ -1,2 +1,17 @@
-13:56:41 5183 documents, 809 train claims, 12 threads of 18
-13:57:06 BM25 best (None, 1.2, 0.6) {'nDCG@10': 0.6692, 'MRR@10': 0.636, 'recall@100': 0.9056}; default {'nDCG@10': 0.6683, 'MRR@10': 0.6357, 'recall@100': 0.9075}
+14:17:32 5183 documents, 809 train claims, 12 threads of 18
+14:17:56 BM25 best (None, 1.2, 0.6) {'nDCG@10': 0.6692, 'MRR@10': 0.636, 'recall@100': 0.9056}; default {'nDCG@10': 0.6683, 'MRR@10': 0.6357, 'recall@100': 0.9075}
+14:17:57 embedding the corpus with MiniLM
+14:23:56 MiniLM {'nDCG@10': 0.6602, 'MRR@10': 0.6261, 'recall@100': 0.9324}
+14:23:56 embedding the corpus with BGE
+14:39:29 BGE {'nDCG@10': 0.7469, 'MRR@10': 0.7136, 'recall@100': 0.9652}
+14:39:29 hybrid BM25+MiniLM damping 10 {'nDCG@10': 0.7121, 'MRR@10': 0.6754, 'recall@100': 0.9504}
+14:39:29 hybrid BM25+BGE damping 10 {'nDCG@10': 0.7484, 'MRR@10': 0.7108, 'recall@100': 0.972}
+14:39:29 hybrid BM25+MiniLM damping 60 {'nDCG@10': 0.6981, 'MRR@10': 0.664, 'recall@100': 0.9504}
+14:39:29 hybrid BM25+BGE damping 60 {'nDCG@10': 0.7331, 'MRR@10': 0.7008, 'recall@100': 0.972}
+14:39:29 reranking the top 100 of BM25+BGE damping 10 for 200 claims
+14:39:29 those claims before reranking {'nDCG@10': 0.7255, 'MRR@10': 0.6824, 'recall@100': 0.9725}
+14:57:11 rerank top 10 {'nDCG@10': 0.7091, 'MRR@10': 0.6609, 'recall@100': 0.9725}
+14:57:11 rerank top 20 {'nDCG@10': 0.6938, 'MRR@10': 0.6473, 'recall@100': 0.9725}
+14:57:11 rerank top 50 {'nDCG@10': 0.6773, 'MRR@10': 0.6327, 'recall@100': 0.9725}
+14:57:11 rerank top 100 {'nDCG@10': 0.6723, 'MRR@10': 0.6305, 'recall@100': 0.9725}
+14:57:11 done
