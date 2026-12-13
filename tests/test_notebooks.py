@@ -90,6 +90,35 @@ def load_banking77(folder):
 splits = load_banking77(None)
 """
 
+# Stands in for the e-mail test: random customers, and an e-mail that works on some of them.
+STAND_IN_HILLSTROM = """
+import numpy as np
+import pandas as pd
+def load_hillstrom(folder):
+    rng = np.random.default_rng(0)
+    n = 3000
+    mens, womens = rng.integers(0, 2, (2, n))
+    segment = rng.choice(["Mens E-Mail", "Womens E-Mail", "No E-Mail"], n)
+    visit = (rng.random(n) < 0.2 + 0.2 * womens * (segment != "No E-Mail")).astype(int)
+    conversion = visit * (rng.random(n) < 0.3)
+    return pd.DataFrame(
+        {
+            "recency": rng.integers(1, 13, n),
+            "history": rng.gamma(2, 120, n),
+            "mens": mens,
+            "womens": womens,
+            "newbie": rng.integers(0, 2, n),
+            "zip_code": rng.choice(["Rural", "Urban"], n),
+            "channel": rng.choice(["Web", "Phone"], n),
+            "segment": segment,
+            "visit": visit,
+            "conversion": conversion,
+            "spend": conversion * 50.0,
+        }
+    )
+customers = load_hillstrom(None)
+"""
+
 
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
@@ -117,7 +146,7 @@ def sandbox(tmp_path_factory):
     shutil.copytree(
         ROOT / "book/data",
         book / "data",
-        ignore=shutil.ignore_patterns("banking77", "cwru", "eurosat", "skab", "*.zip", "*.txt"),
+        ignore=shutil.ignore_patterns("banking77", "cwru", "eurosat", "hillstrom", "skab", "*.zip", "*.txt"),
     )
     # Stands in for the Shakespeare download, so the test needs no network.
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
@@ -134,6 +163,7 @@ RUNNABLE = [
     "11-text-generation-lstm",
     "12-few-labels",
     "13-intents",
+    "14-uplift",
 ]
 
 
@@ -156,6 +186,7 @@ def test_chapter_runs(sandbox, name):
             ("RANK, RATE, EPOCHS = 8, 2e-4, 10", "RANK, RATE, EPOCHS = 2, 2e-4, 1"),
             ("TIMED = 500", "TIMED = 20"),
             ("predictions[100, method, s]", "predictions[10, method, s]"),
+            ("REPEATS = 20", "REPEATS = 1"),
         ]:
             cell.source = cell.source.replace(long, short)
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -165,6 +196,7 @@ def test_chapter_runs(sandbox, name):
         cell.source = cell.source.replace('images, labels, classes = load_eurosat("../data/eurosat")', STAND_IN_EUROSAT)
         cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
         cell.source = cell.source.replace('splits = load_banking77("../data/banking77")', STAND_IN_BANKING)
+        cell.source = cell.source.replace('customers = load_hillstrom("../data/hillstrom")', STAND_IN_HILLSTROM)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
     for cell in nb.cells:

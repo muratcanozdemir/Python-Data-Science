@@ -18,6 +18,7 @@ project:
         - file: chapters/04-movie-recommendations.ipynb
         - file: chapters/05-association-rules.ipynb
         - file: chapters/06-dbscan.ipynb
+        - file: chapters/14-uplift.ipynb
     - title: Deep learning
       children:
         - file: chapters/07-bitcoin.ipynb
