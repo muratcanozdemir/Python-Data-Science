@@ -146,9 +146,11 @@ class Reranker:
         self.tokenizer, self.model, self.length = tokenizer, model.eval(), length
 
     def __call__(self, query, documents, batch=32):
+        # documents of like length go together, so little time goes on padding
+        order = np.argsort([len(d) for d in documents], kind="stable")
         scores = []
         for start in range(0, len(documents), batch):
-            part = documents[start : start + batch]
+            part = [documents[i] for i in order[start : start + batch]]
             pairs = self.tokenizer(
                 [query] * len(part),
                 part,
@@ -159,7 +161,7 @@ class Reranker:
             )
             with torch.inference_mode():
                 scores.append(self.model(**pairs).logits[:, 0])
-        return torch.cat(scores).numpy()
+        return torch.cat(scores).numpy()[np.argsort(order)]
 
 
 def load_reranker():

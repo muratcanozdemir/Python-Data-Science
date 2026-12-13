@@ -7,6 +7,7 @@ import logging
 import os
 import time
 
+import numpy as np
 import torch
 from transformers.utils import logging as hf
 
@@ -14,6 +15,8 @@ from pyds import search as s
 
 logging.basicConfig(format="%(asctime)s %(message)s", datefmt="%H:%M:%S", level=logging.INFO)
 log = logging.getLogger("tune")
+SAMPLE = 200
+logging.getLogger("httpx").setLevel(logging.WARNING)
 hf.set_verbosity_error()
 hf.disable_progress_bar()
 torch.set_num_threads(12)
@@ -46,27 +49,29 @@ for name in s.ENCODERS:
     dense[name] = [s.best(vectors @ q, 100) for q in asked]
     log.info("%s %s", name, score(dense[name]))
 chosen = max(dense, key=lambda n: score(dense[n])["nDCG@10"])
+hybrids = {}
 for damping in (10, 60):
     for name in dense:
-        fused = [s.fuse([a, c], damping=damping) for a, c in zip(bm25, dense[name], strict=True)]
-        log.info("hybrid BM25+%s damping %d %s", name, damping, score(fused))
+        hybrids[name, damping] = [s.fuse([a, c], damping=damping) for a, c in zip(bm25, dense[name], strict=True)]
+        log.info("hybrid BM25+%s damping %d %s", name, damping, score(hybrids[name, damping]))
+name, damping = max(hybrids, key=lambda h: score(hybrids[h])["nDCG@10"])
 
-hybrid = [s.fuse([a, c]) for a, c in zip(bm25, dense[chosen], strict=True)]
+# reading 100 abstracts takes seconds a claim, so the depth is chosen on a random sample of the claims
+sample = np.sort(np.random.default_rng(0).permutation(len(queries))[:SAMPLE])
+queries, relevant = [queries[i] for i in sample], [relevant[i] for i in sample]
+hybrid = [hybrids[name, damping][i] for i in sample]
+log.info("reranking the top 100 of BM25+%s damping %d for %d claims", name, damping, len(queries))
+log.info("those claims before reranking %s", score(hybrid))
 rerank = s.load_reranker()
-log.info("reranking the top 100 of the hybrid (damping 60, %s) for %d claims", chosen, len(queries))
 scores = []
 start = last = time.time()
 for i, (q, r) in enumerate(zip(queries, hybrid, strict=True)):
     scores.append(rerank(q, [documents[d] for d in r]))
     if time.time() - last > 60 or i + 1 == len(queries):
         last = time.time()
-        log.info(
-            "claim %d of %d, %.0f s gone, about %.0f s left",
-            i + 1,
-            len(queries),
-            last - start,
-            (last - start) / (i + 1) * (len(queries) - i - 1),
-        )
+        left = (last - start) / (i + 1) * (len(queries) - i - 1)
+        log.info("claim %d of %d, %.0f s gone, about %.0f s left", i + 1, len(queries), last - start, left)
 for k in (10, 20, 50, 100):
-    log.info("rerank top %d %s", k, score([s.reorder(r, x[:k]) for r, x in zip(hybrid, scores, strict=True)]))
+    reordered = [s.reorder(r, x[:k]) for r, x in zip(hybrid, scores, strict=True)]
+    log.info("rerank top %d %s", k, score(reordered))
 log.info("done")
