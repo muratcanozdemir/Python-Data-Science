@@ -10,7 +10,6 @@ project:
     - file: ledger.md
     - title: Exploring data
       children:
-        - file: chapters/01-benefit-claims.ipynb
         - file: chapters/02-firearm-checks.ipynb
     - title: Classic machine learning
       children:
