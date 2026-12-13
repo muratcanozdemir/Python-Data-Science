@@ -22,6 +22,10 @@ Five more additions ask whether the results can be relied on:
 - **[Spotting faults](chapters/09-anomaly-detection.ipynb)**: on a water pump, the best detector's F1 is 0.77, and leaving the alarm on all the time gets 0.70.
 - **[From a score to a decision](chapters/03-titanic.ipynb)**: calibrated probabilities, and a threshold set by what each mistake costs.
 
+## How far do a few labels go?
+
+On [satellite images of ten kinds of land](chapters/12-few-labels.ipynb), with 100 labelled images of each, a pretrained network fine-tuned on them is right **96%** of the time, the same network left frozen 92%, and a small one trained from scratch 90%. At 1,000 of each, training from scratch passes the frozen network.
+
 ## All projects
 
 | Project | Technique | Results shown |
@@ -37,5 +41,6 @@ Five more additions ask whether the results can be relied on:
 | [Pump faults](chapters/09-anomaly-detection.ipynb) | Anomaly detection: control chart, PCA, autoencoders | yes |
 | [Fault diagnosis](chapters/10-fault-diagnosis-cnn.ipynb) | Convolutional network, leakage-free evaluation | yes |
 | [Text generation](chapters/11-text-generation-lstm.ipynb) | LSTM and Transformer | yes |
+| [Land use with few labels](chapters/12-few-labels.ipynb) | Pretrained vision Transformer, transfer learning | yes |
 
 Each chapter is a notebook, downloadable with the button at the top of the page. The code is released under the GPL-3.0 licence, except where a chapter credits another author. Datasets keep their own terms.
