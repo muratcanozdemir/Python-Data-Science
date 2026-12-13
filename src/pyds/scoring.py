@@ -26,10 +26,18 @@ def coverage(actual, forecast, low=0.05, high=0.95, levels=LEVELS):
 def pinball_gap(actual, first, second, levels=LEVELS, block=20, repeats=2000, seed=0):
     """95% interval for pinball(first) - pinball(second) on the same days.
 
-    Resamples runs of consecutive days (a moving-block bootstrap), because neighbouring days are alike.
     An interval that includes zero means the two cannot be told apart.
     """
-    gaps = (_losses(actual, first, levels) - _losses(actual, second, levels)).mean(axis=-1)
+    return block_interval(_losses(actual, first, levels) - _losses(actual, second, levels), block, repeats, seed)
+
+
+def block_interval(gaps, block, repeats=2000, seed=0):
+    """95% interval for the mean of `gaps`, whose first axis is time.
+
+    Resamples runs of consecutive rows (a moving-block bootstrap), because neighbouring days are alike.
+    """
+    gaps = np.asarray(gaps, dtype=float)
+    gaps = gaps.reshape(len(gaps), -1).mean(axis=1)
     rng = np.random.default_rng(seed)
     starts = rng.integers(0, len(gaps) - block + 1, size=(repeats, int(np.ceil(len(gaps) / block))))
     samples = (starts[..., None] + np.arange(block)).reshape(repeats, -1)[:, : len(gaps)]

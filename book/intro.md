@@ -4,9 +4,9 @@ A collection of machine-learning projects, first written in 2019 and revised in 
 
 | Chapter | Question | Methods | Answer |
 |---|---|---|---|
-| [Firearm background checks](chapters/02-firearm-checks.ipynb) | How many checks will there be over the next year? | SARIMA, Chronos-2 (2019 against 2026) | Chronos-2 misses by less: a mean error of **477,690** against 688,556, though not for forecasts made before 2020. Correcting its range from past misses takes its coverage from 81% to 86% of a nominal 90%. |
+| [Firearm background checks](chapters/02-firearm-checks.ipynb) | How many checks will there be over the next year? | SARIMA, Chronos-2 (2019 against 2026) | Chronos-2 gives better ranges. Its mean error is also lower, **477,690** against 688,556, but the interval for that difference just includes zero, and SARIMA did better for forecasts made in 2019. Correcting its range from past misses takes its coverage from 81% to 86% of a nominal 90%. |
 | [Titanic survival](chapters/03-titanic.ipynb) | Who survived, and when is a score worth acting on? | Ten classifiers, calibration, cost-based thresholds | The threshold set by what each mistake costs matters more than the choice of model. |
-| [Movie recommendations](chapters/04-movie-recommendations.ipynb) | What will a viewer rate a film? | Neighbours and SVD, then factorisation with biases (2019 against 2026) | The newer method: test error **0.930** against 0.962 (lower is better). |
+| [Movie recommendations](chapters/04-movie-recommendations.ipynb) | What will a viewer rate a film? | Neighbours and SVD, then factorisation with biases (2019 against 2026) | The newer method: test error **0.930** against 0.962 (lower is better); 95% interval for the gap, 0.024 to 0.040. |
 | [Association rules](chapters/05-association-rules.ipynb) | What is bought together? | Apriori, written from scratch | Finds the same itemsets as counting every possibility. |
 | [Density-based clustering](chapters/06-dbscan.ipynb) | Can clustering of repeated points be done faster? | DBSCAN with a count at each coordinate | Matches scikit-learn's clusters. |
 | [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Can tomorrow's price, or the size of its move, be forecast? | Recurrent network; GARCH against Chronos-2 | The price, no. The size of the move, yes, but GARCH and Chronos-2 tie (pinball loss 0.00500 and 0.00495). |
