@@ -24,7 +24,8 @@ jobs:
       - run: uv sync --locked --group dev
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run pytest --cov=pyds --cov-report=term-missing
+      # one worker per vCPU of the runner; an idle one takes over tests queued behind a slow chapter
+      - run: uv run pytest -n 4 --dist worksteal --cov=pyds --cov-report=term-missing
 
   build:
     runs-on: ubuntu-latest
