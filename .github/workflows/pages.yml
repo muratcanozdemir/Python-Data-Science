@@ -25,7 +25,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       # one worker per vCPU of the runner; an idle one takes over tests queued behind a slow chapter
-      - run: uv run pytest -n 4 --dist worksteal --cov=pyds --cov-report=term-missing
+      - run: uv run pytest -n 4 --dist worksteal --cov=pyds --cov-report=term-missing --durations=10
 
   build:
     runs-on: ubuntu-latest
