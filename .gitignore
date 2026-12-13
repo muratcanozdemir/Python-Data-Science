@@ -116,6 +116,7 @@ book/data/eurosat/
 book/data/banking77/
 book/data/hillstrom/
 book/data/scifact/
+book/data/cmapss/
 book/data/tweets.txt
 __pycache__/
 .ipynb_checkpoints/

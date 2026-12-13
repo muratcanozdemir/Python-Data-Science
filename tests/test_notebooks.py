@@ -145,6 +145,31 @@ splits = {"test": (claims, [{str(i)} for i in range(30)])}
 """
 
 
+# Stands in for the simulated engines: short lives, and a first sensor that climbs towards failure.
+STAND_IN_ENGINES = """
+import numpy as np
+import pandas as pd
+from pyds.survival import COLUMNS, FLEETS, SENSORS
+def load_cmapss(folder):
+    rng = np.random.default_rng(0)
+    def engines(count):
+        rows = []
+        for engine in range(1, count + 1):
+            life = int(rng.integers(60, 150))
+            cycle = np.arange(1, life + 1)
+            sensors = rng.normal(0, 0.1, (life, len(SENSORS)))
+            sensors[:, 0] += cycle / life
+            frame = pd.DataFrame(sensors, columns=SENSORS).assign(engine=engine, cycle=cycle, altitude=0.0)
+            rows.append(frame.assign(mach=0.0, throttle=100.0)[COLUMNS])
+        return pd.concat(rows, ignore_index=True)
+    test = engines(8)
+    last = test.groupby("engine")["cycle"].transform("max")
+    test = test[test["cycle"] <= last - 20].reset_index(drop=True)
+    return {fleet: (engines(12), test, np.full(8, 20)) for fleet in FLEETS}
+data = load_cmapss(None)
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -171,7 +196,9 @@ def sandbox(tmp_path_factory):
     shutil.copytree(
         ROOT / "book/data",
         book / "data",
-        ignore=shutil.ignore_patterns("banking77", "cwru", "eurosat", "hillstrom", "scifact", "skab", "*.zip", "*.txt"),
+        ignore=shutil.ignore_patterns(
+            "banking77", "cwru", "eurosat", "cmapss", "hillstrom", "scifact", "skab", "*.zip", "*.txt"
+        ),
     )
     # Stands in for the Shakespeare download, so the test needs no network.
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
@@ -190,6 +217,7 @@ RUNNABLE = [
     "13-intents",
     "14-uplift",
     "15-search",
+    "16-survival",
 ]
 
 
@@ -214,6 +242,8 @@ def test_chapter_runs(sandbox, name):
             ("predictions[100, method, s]", "predictions[10, method, s]"),
             ("REPEATS = 20", "REPEATS = 1"),
             ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+            ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
+            ("SHARES = (0.0, 0.5, 0.8, 0.9)", "SHARES = (0.0, 0.8)"),
         ]:
             cell.source = cell.source.replace(long, short)
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -224,6 +254,7 @@ def test_chapter_runs(sandbox, name):
         cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
         cell.source = cell.source.replace('splits = load_banking77("../data/banking77")', STAND_IN_BANKING)
         cell.source = cell.source.replace('customers = load_hillstrom("../data/hillstrom")', STAND_IN_HILLSTROM)
+        cell.source = cell.source.replace('data = load_cmapss("../data/cmapss")', STAND_IN_ENGINES)
         cell.source = cell.source.replace('documents, ids, splits = load_scifact("../data/scifact")', STAND_IN_SEARCH)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
