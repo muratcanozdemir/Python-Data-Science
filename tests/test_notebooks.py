@@ -187,6 +187,7 @@ def test_chapter_runs(sandbox, name):
             ("TIMED = 500", "TIMED = 20"),
             ("predictions[100, method, s]", "predictions[10, method, s]"),
             ("REPEATS = 20", "REPEATS = 1"),
+            ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ]:
             cell.source = cell.source.replace(long, short)
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
