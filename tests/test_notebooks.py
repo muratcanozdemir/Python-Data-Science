@@ -48,6 +48,25 @@ signals = load_signals(None)
 """
 
 
+# Stands in for EuroSAT and for DINOv2: coloured noise, and a tiny network with random weights.
+STAND_IN_EUROSAT = """
+import numpy as np
+def load_eurosat(folder):
+    rng = np.random.default_rng(0)
+    labels = np.repeat(np.arange(10), 20)
+    images = rng.integers(0, 80, (200, 64, 64, 3), dtype=np.uint8) + (labels * 15).astype(np.uint8)[:, None, None, None]
+    return images, labels, [f"class {i}" for i in range(10)]
+images, labels, classes = load_eurosat(None)
+"""
+
+STAND_IN_DINOV2 = """
+from transformers import Dinov2Config, Dinov2Model
+def load_dinov2():
+    return Dinov2Model(Dinov2Config(hidden_size=16, num_hidden_layers=1, num_attention_heads=2, image_size=112))
+backbone = load_dinov2().eval()
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -71,7 +90,9 @@ def sandbox(tmp_path_factory):
     """A copy of the chapters beside small made-up datasets."""
     book = tmp_path_factory.mktemp("book")
     shutil.copytree(ROOT / "book/chapters", book / "chapters")
-    shutil.copytree(ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("cwru", "skab", "*.zip", "*.txt"))
+    shutil.copytree(
+        ROOT / "book/data", book / "data", ignore=shutil.ignore_patterns("cwru", "eurosat", "skab", "*.zip", "*.txt")
+    )
     # Stands in for the Shakespeare download, so the test needs no network.
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
     lines[0] = "Q!?"  # characters found only in the training slice, as in real text
@@ -79,7 +100,14 @@ def sandbox(tmp_path_factory):
     return book
 
 
-RUNNABLE = [*OFFLINE, "02-firearm-checks", "09-anomaly-detection", "10-fault-diagnosis-cnn", "11-text-generation-lstm"]
+RUNNABLE = [
+    *OFFLINE,
+    "02-firearm-checks",
+    "09-anomaly-detection",
+    "10-fault-diagnosis-cnn",
+    "11-text-generation-lstm",
+    "12-few-labels",
+]
 
 
 @pytest.mark.notebooks
@@ -94,12 +122,19 @@ def test_chapter_runs(sandbox, name):
             ("EPOCHS = 20", "EPOCHS = 1"),
             ("EPOCHS = 10", "EPOCHS = 1"),
             ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
+            ("TEST_PER_CLASS = 500", "TEST_PER_CLASS = 5"),
+            ("SIZES = (10, 100, 1000)", "SIZES = (5, 10)"),
+            ("SCRATCH_STEPS = {10: 600, 100: 1200, 1000: 4700}", "SCRATCH_STEPS = {5: 1, 10: 1}"),
+            ("TUNE_STEPS = {10: 150, 100: 500, 1000: 1500}", "TUNE_STEPS = {5: 1, 10: 1}"),
+            ("predictions[100, method, s]", "predictions[10, method, s]"),
         ]:
             cell.source = cell.source.replace(long, short)
         cell.source = cell.source.replace("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
         cell.source = cell.source.replace("from pyds.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS)
         cell.source = cell.source.replace('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS)
         cell.source = cell.source.replace('runs = load_skab("../data/skab")', STAND_IN_PUMP)
+        cell.source = cell.source.replace('images, labels, classes = load_eurosat("../data/eurosat")', STAND_IN_EUROSAT)
+        cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
     for cell in nb.cells:

@@ -25,6 +25,7 @@ project:
         - file: chapters/09-anomaly-detection.ipynb
         - file: chapters/10-fault-diagnosis-cnn.ipynb
         - file: chapters/11-text-generation-lstm.ipynb
+        - file: chapters/12-few-labels.ipynb
 site:
   template: book-theme
   options:
