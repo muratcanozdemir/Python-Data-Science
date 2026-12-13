@@ -34,7 +34,8 @@ for stop in (None, "english"):
             tried[(stop, k1, b)] = score([m.search(q) for q in queries])
 top = max(tried, key=lambda k: tried[k]["nDCG@10"])
 log.info("BM25 best %s %s; default %s", top, tried[top], tried[(None, 1.2, 0.75)])
-bm25 = [s.BM25(documents, top[1], top[2], top[0]).search(q) for q in queries]
+index = s.BM25(documents, top[1], top[2], top[0])
+bm25 = [index.search(q) for q in queries]
 
 dense = {}
 for name in s.ENCODERS:
