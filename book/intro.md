@@ -34,6 +34,10 @@ To tell [which of 77 things a bank customer is asking about](chapters/13-intents
 
 On a [random test of two e-mail campaigns](chapters/14-uplift.ipynb), ranking customers by **uplift** (how much the e-mail changes what they do) instead of by how likely they are to buy did nothing for one campaign. For the other it added visits, but at the size of mailing fixed in advance, ranking by likeliest visitors did just as well. No method could be told from another on money.
 
+## Can newer search beat word matching?
+
+Asked to [find the research abstracts that bear on a claim](chapters/15-search.ipynb), word matching (BM25) scores **0.665** (nDCG@10) and a small encoder trained for search **0.713**. Combining the two, or having a second model reread the best results, added nothing measurable, and the rereading costs about 60 times as much per search.
+
 ## All projects
 
 | Project | Technique | Results shown |
@@ -45,6 +49,7 @@ On a [random test of two e-mail campaigns](chapters/14-uplift.ipynb), ranking cu
 | [Association rules](chapters/05-association-rules.ipynb) | Apriori from scratch | yes |
 | [Density-based clustering](chapters/06-dbscan.ipynb) | Discrete DBSCAN | yes |
 | [E-mail targeting](chapters/14-uplift.ipynb) | Uplift modelling on a randomised test | yes |
+| [Scientific search](chapters/15-search.ipynb) | BM25, dense retrieval, fusion, reranking | yes |
 | [Bitcoin forecasting](chapters/07-bitcoin.ipynb) | Recurrent network, volatility forecasting | yes |
 | [Handwritten digits](chapters/08-mnist-vae.ipynb) | Variational autoencoder, flow matching | yes |
 | [Pump faults](chapters/09-anomaly-detection.ipynb) | Anomaly detection: control chart, PCA, autoencoders | yes |

@@ -119,6 +119,31 @@ def load_hillstrom(folder):
 customers = load_hillstrom(None)
 """
 
+# Stands in for SciFact and for the three pretrained models: made-up claims, and tiny networks with random weights.
+STAND_IN_SEARCH = """
+import pathlib, tempfile
+import numpy as np
+import torch
+from transformers import BertConfig, BertForSequenceClassification, BertModel, BertTokenizerFast
+import pyds.search
+words = [f"word{i}" for i in range(20)]
+vocabulary = pathlib.Path(tempfile.mkdtemp()) / "vocab.txt"
+vocabulary.write_text(chr(10).join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *words]))
+small = BertTokenizerFast(str(vocabulary))
+config = BertConfig(vocab_size=len(small), hidden_size=16, num_hidden_layers=1, num_attention_heads=2, num_labels=1)
+def load_encoder(name):
+    torch.manual_seed(len(name))
+    return pyds.search.Encoder(small, BertModel(config), "mean", "", 32)
+def load_reranker():
+    torch.manual_seed(0)
+    return pyds.search.Reranker(small, BertForSequenceClassification(config), length=64)
+rng = np.random.default_rng(0)
+documents = [" ".join(rng.choice(words, 8)) for _ in range(150)]
+ids = [str(i) for i in range(150)]
+claims = [" ".join(rng.choice(documents[i].split(), 3)) for i in range(30)]
+splits = {"test": (claims, [{str(i)} for i in range(30)])}
+"""
+
 
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
@@ -146,7 +171,7 @@ def sandbox(tmp_path_factory):
     shutil.copytree(
         ROOT / "book/data",
         book / "data",
-        ignore=shutil.ignore_patterns("banking77", "cwru", "eurosat", "hillstrom", "skab", "*.zip", "*.txt"),
+        ignore=shutil.ignore_patterns("banking77", "cwru", "eurosat", "hillstrom", "scifact", "skab", "*.zip", "*.txt"),
     )
     # Stands in for the Shakespeare download, so the test needs no network.
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
@@ -164,6 +189,7 @@ RUNNABLE = [
     "12-few-labels",
     "13-intents",
     "14-uplift",
+    "15-search",
 ]
 
 
@@ -198,6 +224,7 @@ def test_chapter_runs(sandbox, name):
         cell.source = cell.source.replace("backbone = load_dinov2().eval()", STAND_IN_DINOV2)
         cell.source = cell.source.replace('splits = load_banking77("../data/banking77")', STAND_IN_BANKING)
         cell.source = cell.source.replace('customers = load_hillstrom("../data/hillstrom")', STAND_IN_HILLSTROM)
+        cell.source = cell.source.replace('documents, ids, splits = load_scifact("../data/scifact")', STAND_IN_SEARCH)
     # The text chapter checks its download; point the check at the stand-in corpus, and score fewer characters.
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
     for cell in nb.cells:
