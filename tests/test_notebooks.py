@@ -259,6 +259,20 @@ def stand_in_mnist():
 """
 
 
+# Stands in for the OpenML tables and for the two pretrained models: made-up tables, and naive Bayes.
+STAND_IN_TABLES = """
+import numpy as np
+import pandas as pd
+from sklearn.naive_bayes import GaussianNB
+def load(data_id):
+    rng = np.random.default_rng(data_id)
+    rows = 90 * (1 + data_id % 3)
+    y = np.arange(rows) % 3
+    return f"table {data_id}", pd.DataFrame({"a": y + rng.normal(0, 1, rows), "b": rng.normal(0, 1, rows)}), y
+MODELS["TabPFN v2"] = MODELS["TabICLv2"] = lambda trials, jobs: GaussianNB()
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -286,7 +300,18 @@ def sandbox(tmp_path_factory):
         ROOT / "book/data",
         book / "data",
         ignore=shutil.ignore_patterns(
-            "banking77", "cwru", "eurosat", "arxiv", "cmapss", "hillstrom", "scifact", "skab", "*.zip", "*.txt"
+            "banking77",
+            "cwru",
+            "eurosat",
+            "arxiv",
+            "cmapss",
+            "hillstrom",
+            "openml",
+            "scifact",
+            "skab",
+            "tabular",
+            "*.zip",
+            "*.txt",
         ),
     )
     # Stands in for the Shakespeare download, so the test needs no network.
@@ -375,6 +400,12 @@ SHORTCUTS = {
         ("EPOCHS = 300", "EPOCHS = 3"),
         ("WIDTH = 256", "WIDTH = 16"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+    ],
+    "18-tabular": [
+        ('load = functools.partial(load_dataset, folder="../data/openml")', STAND_IN_TABLES),
+        ("TABLES = DATASETS", "TABLES = DATASETS[:3]"),
+        ("TRIALS = 30", "TRIALS = 2"),
+        ("JOBS = -1", "JOBS = 1"),
     ],
 }
 

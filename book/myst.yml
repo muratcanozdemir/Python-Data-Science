@@ -19,6 +19,7 @@ project:
         - file: chapters/06-dbscan.ipynb
         - file: chapters/14-uplift.ipynb
         - file: chapters/16-survival.ipynb
+        - file: chapters/18-tabular.ipynb
     - title: Deep learning
       children:
         - file: chapters/07-bitcoin.ipynb
