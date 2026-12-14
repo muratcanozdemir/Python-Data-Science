@@ -71,6 +71,21 @@ def rmse(prediction, test):
     return float(np.sqrt(np.mean((prediction[seen] - test[seen]) ** 2)))
 
 
+def rmse_gap(first, second, test, repeats=2000, seed=0):
+    """95% interval for rmse(first) - rmse(second), from resampling users with replacement.
+
+    Both predictions are scored on the same resampled users. An interval that includes zero means they cannot be
+    told apart.
+    """
+    seen = test > 0
+    counts = seen.sum(axis=1)
+    errors = [np.where(seen, (p - test) ** 2, 0).sum(axis=1) for p in (first, second)]
+    drawn = np.random.default_rng(seed).integers(0, len(test), (repeats, len(test)))
+    total = counts[drawn].sum(axis=1)
+    gaps = np.sqrt(errors[0][drawn].sum(axis=1) / total) - np.sqrt(errors[1][drawn].sum(axis=1) / total)
+    return np.quantile(gaps, [0.025, 0.975])
+
+
 # --- Where it went next: factorisation with biases ---------------------------------
 
 

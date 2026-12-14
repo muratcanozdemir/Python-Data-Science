@@ -1,6 +1,6 @@
 import numpy as np
 
-from pyds.scoring import LEVELS, coverage, pinball, pinball_gap
+from pyds.scoring import LEVELS, block_interval, coverage, pinball, pinball_gap
 
 
 def test_pinball_by_hand():
@@ -26,3 +26,8 @@ def test_pinball_gap_sees_a_real_difference_only():
     low, high = pinball_gap(draws, true * 2, true)
     assert 0 < low < pinball(draws, true * 2) - pinball(draws, true) < high
     assert not pinball_gap(draws, true, true).any()
+
+
+def test_block_interval_averages_within_each_row():
+    gaps = np.random.default_rng(0).normal(1, 1, (60, 4))
+    assert np.array_equal(block_interval(gaps, block=6), block_interval(gaps.mean(axis=1), block=6))

@@ -103,3 +103,12 @@ def test_tune_returns_the_best_settings():
     train = np.where(np.random.default_rng(0).random((20, 30)) < 0.8, 4.0, 0.0)
     best = rec.tune(train, lambda t, value: np.full(t.shape, value), [{"value": 1}, {"value": 4}, {"value": 5}])
     assert best == {"value": 4}
+
+
+def test_rmse_gap_sees_a_real_difference_only():
+    rng = np.random.default_rng(0)
+    test = rng.integers(0, 6, (200, 30)).astype(float)
+    close, far = test + rng.normal(0, 0.5, test.shape), test + rng.normal(0, 1.0, test.shape)
+    low, high = rec.rmse_gap(far, close, test)
+    assert 0 < low < rec.rmse(far, test) - rec.rmse(close, test) < high
+    assert not rec.rmse_gap(close, close, test).any()
