@@ -321,6 +321,7 @@ SHORTCUTS = {
         ("epochs=15", "epochs=1"),
         ("epochs=3", "epochs=1"),
         ("N = 10_000", "N = 100"),
+        ("MORE_SEEDS = (1, 2)", "MORE_SEEDS = (1,)"),
     ],
     "09-anomaly-detection": [
         ('runs = load_skab("../data/skab")', STAND_IN_PUMP),
@@ -338,6 +339,7 @@ SHORTCUTS = {
     "11-text-generation-lstm": [
         ("EPOCHS = 20", "EPOCHS = 1"),
         ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
+        ("MORE_SEEDS = (1, 2)", "MORE_SEEDS = (1,)"),
         # the chapter checks its download: point the check at the stand-in corpus, and score fewer characters
         ("6fb458f1232090904fb40fe944165e91", "CORPUS_MD5"),
         ("20_000", "50"),
