@@ -20,6 +20,7 @@ A collection of machine-learning projects, first written in 2019 and revised in 
 | [Scientific search](chapters/15-search.ipynb) | Can newer search beat word matching? | BM25, dense retrieval, fusion, reranking | A small encoder beats BM25, **0.713** against 0.665 (nDCG@10). Fusion and reranking added nothing measurable, and reranking costs about 60 times as much per search. |
 | [Engine life](chapters/16-survival.ipynb) | How long has an engine left, when most have not failed yet? | Survival analysis and regression on censored data | A tie when the failed engines are a random sample. In a fleet seen on one day, survival analysis was ahead: **20.0** flights of error against 22.9 with boosted trees (tried after seeing the first case). |
 | [Paper subjects](chapters/17-citations.ipynb) | Does it matter what a paper cites? | Graph neural network, label propagation, correct and smooth | Yes: text alone is right 55.8% of the time, citations alone 67.1%, a graph network with both **71.8%**. |
+| [Small tables](chapters/18-tabular.ipynb) | Is gradient boosting still the one to beat? | Boosting, neural network, logistic regression, two pretrained tabular models | No, on 35 tables of up to 2,500 rows: TabICLv2 had the higher AUC than tuned boosting on **33**, TabPFN v2 (*Built with PriorLabs-TabPFN*) on 30. |
 
 The [forecast ledger](ledger.md) goes one step further than the rest: its Bitcoin forecasts are committed before their outcomes exist, then scored.
 

@@ -122,3 +122,5 @@ book/data/tweets.txt
 __pycache__/
 .ipynb_checkpoints/
 book/data/shakespeare.txt
+book/data/openml/
+book/data/tabular/
