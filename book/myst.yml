@@ -31,6 +31,7 @@ project:
         - file: chapters/13-intents.ipynb
         - file: chapters/15-search.ipynb
         - file: chapters/17-citations.ipynb
+        - file: chapters/19-lstm-vs-transformer.ipynb
 site:
   template: book-theme
   options:

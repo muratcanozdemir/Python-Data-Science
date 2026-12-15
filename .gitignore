@@ -124,3 +124,5 @@ __pycache__/
 book/data/shakespeare.txt
 book/data/openml/
 book/data/tabular/
+book/data/enwik8.zip
+book/data/charlm/

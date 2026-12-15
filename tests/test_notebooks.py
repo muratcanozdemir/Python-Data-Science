@@ -2,6 +2,7 @@
 
 import hashlib
 import shutil
+import zipfile
 
 import nbformat
 import pytest
@@ -301,6 +302,7 @@ def sandbox(tmp_path_factory):
         book / "data",
         ignore=shutil.ignore_patterns(
             "banking77",
+            "charlm",
             "cwru",
             "eurosat",
             "arxiv",
@@ -318,6 +320,9 @@ def sandbox(tmp_path_factory):
     lines = [f"the quick brown fox jumps over the lazy dog number {i}" for i in range(400)]
     lines[0] = "Q!?"  # characters found only in the training slice, as in real text
     (book / "data/shakespeare.txt").write_text("\n".join(lines))
+    # And for the Wikipedia download.
+    with zipfile.ZipFile(book / "data/enwik8.zip", "w") as archive:
+        archive.writestr("enwik8", "the quick brown fox jumps over the lazy dog. " * 100)
     return book
 
 
@@ -407,6 +412,21 @@ SHORTCUTS = {
         ("TRIALS = 30", "TRIALS = 2"),
         ("JOBS = -1", "JOBS = 1"),
     ],
+    "19-lstm-vs-transformer": [
+        ("7e90822eb8b1ee6fc904ec855a5ffdeb", "ENWIK_MD5"),
+        ("SIZES = (250_000, 1_000_000, 4_000_000)", "SIZES = (20_000, 40_000)"),
+        ("MEGABYTES = (1, 4, 16)", "MEGABYTES = (1, 2)"),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0, 1)"),
+        ("ONE_SEED_FROM = 4_000_000", "ONE_SEED_FROM = 40_000"),
+        ("TUNE_STEPS, STEPS = 1000, 3000", "TUNE_STEPS, STEPS = 2, 4"),
+        ("BATCH = 32", "BATCH = 4"),
+        ("CONTEXT = 256", "CONTEXT = 16"),
+        ("EVERY = 250", "EVERY = 2"),
+        ("VALID_WINDOWS = 256", "VALID_WINDOWS = 4"),
+        ("TEST_WINDOWS = 1000", "TEST_WINDOWS = 4"),
+        ("SPEED_CHARACTERS = 256", "SPEED_CHARACTERS = 8"),
+        ("SPLIT = (charlm.TRAIN_END, charlm.VALID_END)", "SPLIT = (3000, 4000)"),
+    ],
 }
 
 
@@ -434,6 +454,9 @@ def test_shortcut_that_matches_nothing_is_refused():
 def test_chapter_runs(sandbox, name):
     nb = nbformat.read(sandbox / "chapters" / f"{name}.ipynb", 4)
     stand_in = hashlib.md5((sandbox / "data/shakespeare.txt").read_bytes()).hexdigest()
-    shortcuts = [(long, short.replace("CORPUS_MD5", stand_in)) for long, short in SHORTCUTS[name]]
+    wikipedia = hashlib.md5((sandbox / "data/enwik8.zip").read_bytes()).hexdigest()
+    shortcuts = [
+        (long, short.replace("CORPUS_MD5", stand_in).replace("ENWIK_MD5", wikipedia)) for long, short in SHORTCUTS[name]
+    ]
     shorten([c for c in nb.cells if c.cell_type == "code"], shortcuts)
     NotebookClient(nb, timeout=600, resources={"metadata": {"path": str(sandbox / "chapters")}}).execute()
