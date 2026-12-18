@@ -274,6 +274,27 @@ MODELS["TabPFN v2"] = MODELS["TabICLv2"] = lambda trials, jobs: GaussianNB()
 """
 
 
+# Stands in for the census files: made-up people whose income depends on schooling, and on the place.
+STAND_IN_ACS = """
+import numpy as np
+import pandas as pd
+def load_acs(folder, place):
+    shift_by = PLACES.index(place)
+    rng = np.random.default_rng(shift_by)
+    n = 7000
+    x = pd.DataFrame(
+        {
+            "AGEP": rng.integers(17, 80, n), "COW": rng.integers(1, 9, n), "SCHL": rng.integers(1, 25, n),
+            "MAR": rng.integers(1, 6, n), "OCCP": rng.integers(0, 99, n), "POBP": rng.integers(1, 60, n),
+            "WKHP": rng.integers(1, 80, n), "SEX": rng.integers(1, 3, n), "RAC1P": rng.integers(1, 10, n),
+        }
+    )
+    y = (rng.random(n) < 1 / (1 + np.exp(-(x["SCHL"] - 14) / 4 - shift_by / 10 + 0.5))).astype(int).to_numpy()
+    return x, y
+data = {place: load_acs("../data/acs", place) for place in PLACES}
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -308,6 +329,7 @@ def sandbox(tmp_path_factory):
             "arxiv",
             "cmapss",
             "hillstrom",
+            "acs",
             "openml",
             "scifact",
             "skab",
@@ -437,6 +459,12 @@ SHORTCUTS = {
         ("EVERY = 1000", "EVERY = 1"),
         ("WINDOWS = 500", "WINDOWS = 4"),
         ("SPLIT = (charlm.TRAIN_END, charlm.VALID_END)", "SPLIT = (12_000, 16_000)"),
+    ],
+    "21-trust-under-shift": [
+        ('data = {place: shift.load_acs("../data/acs", place) for place in PLACES}', STAND_IN_ACS),
+        ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
+        ("LABELS = (100, 1000, 5000)", "LABELS = (100, 1000, 1200)"),
+        ("REPS, ROWS = 40, 30_000", "REPS, ROWS = 2, 2_000"),
     ],
 }
 
