@@ -20,6 +20,7 @@ project:
         - file: chapters/14-uplift.ipynb
         - file: chapters/16-survival.ipynb
         - file: chapters/18-tabular.ipynb
+        - file: chapters/21-trust-under-shift.ipynb
     - title: Deep learning
       children:
         - file: chapters/07-bitcoin.ipynb
