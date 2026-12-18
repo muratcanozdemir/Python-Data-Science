@@ -32,6 +32,7 @@ project:
         - file: chapters/15-search.ipynb
         - file: chapters/17-citations.ipynb
         - file: chapters/19-lstm-vs-transformer.ipynb
+        - file: chapters/20-long-memory.ipynb
 site:
   template: book-theme
   options:

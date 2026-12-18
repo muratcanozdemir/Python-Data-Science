@@ -21,6 +21,7 @@ A collection of machine-learning projects, first written in 2019 and revised in 
 | [Engine life](chapters/16-survival.ipynb) | How long has an engine left, when most have not failed yet? | Survival analysis and regression on censored data | A tie when the failed engines are a random sample. In a fleet seen on one day, survival analysis was ahead: **20.0** flights of error against 22.9 with boosted trees (tried after seeing the first case). |
 | [Paper subjects](chapters/17-citations.ipynb) | Does it matter what a paper cites? | Graph neural network, label propagation, correct and smooth | Yes: text alone is right 55.8% of the time, citations alone 67.1%, a graph network with both **71.8%**. |
 | [Small tables](chapters/18-tabular.ipynb) | Is gradient boosting still the one to beat? | Boosting, neural network, logistic regression, two pretrained tabular models | No, on 35 tables of up to 2,500 rows: TabICLv2 had the higher AUC than tuned boosting on **33**, TabPFN v2 (*Built with PriorLabs-TabPFN*) on 30. |
+| [Long memory](chapters/20-long-memory.ipynb) | Does reading 4096 bytes beat reading 256? | LSTM, Transformer, Mamba-style state-space model | Not here: every model scored worse at 4096. Mamba was best at both, **1.706** bits per byte at 256 and 1.782 at 4096 (1.6 million weights, one run each). |
 
 The [forecast ledger](ledger.md) goes one step further than the rest: its Bitcoin forecasts are committed before their outcomes exist, then scored.
 
