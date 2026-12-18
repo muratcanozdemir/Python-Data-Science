@@ -126,3 +126,7 @@ book/data/openml/
 book/data/tabular/
 book/data/enwik8.zip
 book/data/charlm/
+
+# Model checkpoints from the long-memory runs; the JSON results are kept
+book/data/longctx/*.pt
+book/data/longctx-sweep/*.pt
