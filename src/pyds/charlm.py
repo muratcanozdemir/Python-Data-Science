@@ -149,7 +149,7 @@ def bits(model, data, windows, context, batch=64):
     return torch.cat(scores)
 
 
-def train(model, data, valid, *, context, batch, steps, rate, every, seed, windows=256, report=None):
+def train(model, data, valid, *, context, batch, steps, rate, every, seed, windows=256, report=None, eval_batch=64):
     """Train for a fixed number of updates, and keep the weights that did best on the validation text.
 
     The learning rate warms up over the first twentieth of the updates, then falls along a half cosine.
@@ -173,7 +173,7 @@ def train(model, data, valid, *, context, batch, steps, rate, every, seed, windo
         optimiser.step()
         schedule.step()
         if step % every == 0 or step == steps:
-            score = bits(model, valid, windows, context).mean().item()
+            score = bits(model, valid, windows, context, eval_batch).mean().item()
             history.append({"step": step, "valid": score, "seconds": time.perf_counter() - started})
             if kept is None or score < best:  # something to return even if training diverged
                 best, kept = score, copy.deepcopy(model.state_dict())

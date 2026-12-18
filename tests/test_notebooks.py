@@ -322,7 +322,7 @@ def sandbox(tmp_path_factory):
     (book / "data/shakespeare.txt").write_text("\n".join(lines))
     # And for the Wikipedia download.
     with zipfile.ZipFile(book / "data/enwik8.zip", "w") as archive:
-        archive.writestr("enwik8", "the quick brown fox jumps over the lazy dog. " * 100)
+        archive.writestr("enwik8", "the quick brown fox jumps over the lazy dog. " * 500)
     return book
 
 
@@ -426,6 +426,17 @@ SHORTCUTS = {
         ("TEST_WINDOWS = 1000", "TEST_WINDOWS = 4"),
         ("SPEED_CHARACTERS = 256", "SPEED_CHARACTERS = 8"),
         ("SPLIT = (charlm.TRAIN_END, charlm.VALID_END)", "SPLIT = (3000, 4000)"),
+    ],
+    "20-long-memory": [
+        ("7e90822eb8b1ee6fc904ec855a5ffdeb", "ENWIK_MD5"),
+        ("BIG, SMALL = 1_600_000, 400_000", "BIG, SMALL = 20_000, 10_000"),
+        ("CONTEXTS = (256, 1024, 4096)", "CONTEXTS = (128, 256, 512)"),
+        ("TOKENS = 8192", "TOKENS = 1024"),
+        ("STEPS, SMALL_STEPS = 12_000, 4_000", "STEPS, SMALL_STEPS = 2, 2"),
+        ("TRIAL_STEPS = 400", "TRIAL_STEPS = 2"),
+        ("EVERY = 1000", "EVERY = 1"),
+        ("WINDOWS = 500", "WINDOWS = 4"),
+        ("SPLIT = (charlm.TRAIN_END, charlm.VALID_END)", "SPLIT = (12_000, 16_000)"),
     ],
 }
 
