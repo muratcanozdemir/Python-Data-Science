@@ -35,6 +35,7 @@ project:
         - file: chapters/19-lstm-vs-transformer.ipynb
         - file: chapters/20-long-memory.ipynb
         - file: chapters/22-forecaster-on-a-budget.ipynb
+        - file: chapters/23-find-the-same-sound.ipynb
 site:
   template: book-theme
   options:

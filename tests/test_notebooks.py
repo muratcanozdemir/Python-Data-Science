@@ -331,6 +331,7 @@ def sandbox(tmp_path_factory):
             "hillstrom",
             "acs",
             "m5",
+            "speech",
             "openml",
             "scifact",
             "skab",
@@ -360,6 +361,20 @@ foundation.chronos_quantiles = fake_teacher
 rng = np.random.default_rng(0)
 sales = rng.poisson(rng.gamma(2, 1, (300, 1)) * (1 + 0.5 * (np.arange(1941) % 7 == 5)), (300, 1941)).astype(np.float32)
 items = pd.DataFrame({"id": range(300)})
+"""
+
+STAND_IN_SPEECH = """
+def fake_speech(n, seed):
+    rng = np.random.default_rng(seed)
+    t = np.arange(s.CLIP) / s.RATE
+    clips = []
+    for _ in range(n):
+        x = np.zeros(s.CLIP, np.float32)
+        for _ in range(3):
+            start, f = rng.uniform(0, 0.6), rng.uniform(300, 3000)
+            x += np.sin(2 * np.pi * f * t) * ((t > start) & (t < start + 0.3)) * rng.uniform(0.1, 0.3)
+        clips.append(x)
+    return s.to_int16(np.stack(clips)), rng.integers(0, 12, n)
 """
 
 CHRONOS = ("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -487,6 +502,24 @@ SHORTCUTS = {
         ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
         ("STEPS = 2000", "STEPS = 5"),
         ("WINDOWS = 8", "WINDOWS = 2"),
+    ],
+    "23-find-the-same-sound": [
+        (
+            'train_clips, train_labels = s.load_speech("../data/speech", "train", limit=TRAIN)',
+            STAND_IN_SPEECH + "train_clips, train_labels = fake_speech(160, 0)",
+        ),
+        (
+            'test_clips, test_labels = s.load_speech("../data/speech", "test")',
+            "test_clips, test_labels = fake_speech(150, 1)",
+        ),
+        (
+            'valid_clips, valid_labels = s.load_speech("../data/speech", "validation")',
+            "valid_clips, valid_labels = fake_speech(150, 2)",
+        ),
+        ("TRAIN = 20_000", "TRAIN = 160"),  # also matches MATCH_TRAIN
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+        ("EPOCHS, MATCH_EPOCHS = 8, 6", "EPOCHS, MATCH_EPOCHS = 1, 1"),
+        ("QUERIES = 1_000", "QUERIES = 60"),
     ],
 }
 
