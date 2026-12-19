@@ -330,6 +330,7 @@ def sandbox(tmp_path_factory):
             "cmapss",
             "hillstrom",
             "acs",
+            "m5",
             "openml",
             "scifact",
             "skab",
@@ -347,6 +348,19 @@ def sandbox(tmp_path_factory):
         archive.writestr("enwik8", "the quick brown fox jumps over the lazy dog. " * 500)
     return book
 
+
+# Stands in for the M5 sales and for the slow forecaster: made-up counts, and a "teacher" that repeats recent quantiles.
+STAND_IN_M5 = """
+import numpy as np
+from pyds.scoring import LEVELS
+import pandas as pd
+def fake_teacher(histories, horizon, levels=LEVELS):
+    return np.stack([np.tile(np.quantile(h[-28:], levels), (horizon, 1)) for h in histories])
+foundation.chronos_quantiles = fake_teacher
+rng = np.random.default_rng(0)
+sales = rng.poisson(rng.gamma(2, 1, (300, 1)) * (1 + 0.5 * (np.arange(1941) % 7 == 5)), (300, 1941)).astype(np.float32)
+items = pd.DataFrame({"id": range(300)})
+"""
 
 CHRONOS = ("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
 
@@ -465,6 +479,14 @@ SHORTCUTS = {
         ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
         ("LABELS = (100, 1000, 5000)", "LABELS = (100, 1000, 1200)"),
         ("REPS, ROWS = 40, 30_000", "REPS, ROWS = 2, 2_000"),
+    ],
+    "22-forecaster-on-a-budget": [
+        ('sales, items = b.load_m5("../data/m5")', STAND_IN_M5),
+        ("POOL, TEST = 8000, 4000", "POOL, TEST = 60, 40"),
+        ("BUDGETS = (400, 1600, POOL)", "BUDGETS = (6, 12, POOL)"),
+        ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
+        ("STEPS = 2000", "STEPS = 5"),
+        ("WINDOWS = 8", "WINDOWS = 2"),
     ],
 }
 
