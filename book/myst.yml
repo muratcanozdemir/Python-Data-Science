@@ -36,6 +36,7 @@ project:
         - file: chapters/20-long-memory.ipynb
         - file: chapters/22-forecaster-on-a-budget.ipynb
         - file: chapters/23-find-the-same-sound.ipynb
+        - file: chapters/24-hyperspectral-pavia.ipynb
 site:
   template: book-theme
   options:

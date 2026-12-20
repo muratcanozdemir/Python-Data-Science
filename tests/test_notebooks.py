@@ -333,6 +333,7 @@ def sandbox(tmp_path_factory):
             "m5",
             "speech",
             "openml",
+            "pavia",
             "scifact",
             "skab",
             "tabular",
@@ -375,6 +376,22 @@ def fake_speech(n, seed):
             x += np.sin(2 * np.pi * f * t) * ((t > start) & (t < start + 0.3)) * rng.uniform(0.1, 0.3)
         clips.append(x)
     return s.to_int16(np.stack(clips)), rng.integers(0, 12, n)
+"""
+
+# Stands in for the Pavia scene (nine blocks of made-up spectra) and for DINOv2 (a tiny network, random weights).
+STAND_IN_PAVIA = """
+rng = np.random.default_rng(0)
+labels = np.zeros((90, 90), np.int64)
+for c in range(9):
+    r, k = divmod(c, 3)
+    labels[r * 30 + 1 : r * 30 + 29, k * 30 + 1 : k * 30 + 29] = c + 1
+cube = (rng.normal(0, 1, (10, 103))[labels] + rng.normal(0, 0.3, (90, 90, 103))).astype(np.float32)
+from transformers import Dinov2Config, Dinov2Model
+def load_dinov2():
+    return Dinov2Model(Dinov2Config(hidden_size=16, num_hidden_layers=1, num_attention_heads=2, image_size=112))
+from pyds.hypersigma import Encoder
+def load_hypersigma(folder):
+    return Encoder(width=16, depth=1, heads=2).eval()
 """
 
 CHRONOS = ("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -520,6 +537,12 @@ SHORTCUTS = {
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ("EPOCHS, MATCH_EPOCHS = 8, 6", "EPOCHS, MATCH_EPOCHS = 1, 1"),
         ("QUERIES = 1_000", "QUERIES = 60"),
+    ],
+    "24-hyperspectral-pavia": [
+        ('cube, labels = h.load_pavia("../data/pavia")', STAND_IN_PAVIA),
+        ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
+        ("EPOCHS = 60", "EPOCHS = 1"),
+        ("PER_CLASS = h.PER_CLASS", "PER_CLASS = 20"),
     ],
 }
 
