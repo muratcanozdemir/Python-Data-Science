@@ -1,0 +1,1 @@
+"""Tables, graphs and recommendations."""

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pyds import survival as s
+from pyds.tables import survival as s
 
 
 def fleet(engines=30, seed=0):

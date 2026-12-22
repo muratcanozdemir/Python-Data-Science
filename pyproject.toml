@@ -48,6 +48,11 @@ addopts = "--strict-markers"
 markers = ["notebooks: executes chapter notebooks (slower)"]
 filterwarnings = ["error::DeprecationWarning:pyds.*"]
 
+[tool.coverage.report]
+# CI measures 94%; this stops a quiet slide, not a bad day
+fail_under = 90
+show_missing = true
+
 [tool.ruff]
 line-length = 120
 target-version = "py312"

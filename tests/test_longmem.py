@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from pyds import longmem
+from pyds.language import longmem
 
 
 def test_questions_have_one_right_answer_hidden_earlier():

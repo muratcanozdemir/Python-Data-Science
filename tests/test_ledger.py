@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pyds import ledger
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
+from pyds.forecasting import ledger
 
 
 @pytest.fixture(autouse=True)

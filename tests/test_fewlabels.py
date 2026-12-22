@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from pyds.fewlabels import (
+from pyds.vision.fewlabels import (
     Classifier,
     apply,
     augment,

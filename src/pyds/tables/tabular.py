@@ -6,7 +6,7 @@ They are downloaded from OpenML, which marks them "Public", and not redistribute
 
 The pretrained models are TabPFN v2 (Hollmann and others, 2025; Prior Labs License, "Built with
 PriorLabs-TabPFN") and TabICLv2 (Qu and others, 2026; BSD-3-Clause). Their weights are downloaded from
-Hugging Face on first use.
+Hugging Face on first use, at the revisions pinned below, so a later upload cannot change a result.
 """
 
 import time
@@ -94,6 +94,26 @@ def network(trials, jobs):
     return tuned(make_pipeline(scaled(), model), NETWORK, trials, jobs)
 
 
+# (repository, file, commit) of each set of weights; both libraries would otherwise fetch whatever is newest
+TABPFN_WEIGHTS = (
+    "Prior-Labs/TabPFN-v2-clf",
+    "tabpfn-v2-classifier-finetuned-zk73skhh.ckpt",
+    "275f19d2add9c2c0de38f9ebaded3856599fa2e7",
+)
+TABICL_WEIGHTS = (
+    "jingang/TabICL",
+    "tabicl-classifier-v2-20260212.ckpt",
+    "4dcd344ece2c00be9e831fdd35bed57b5ad83e19",
+)
+
+
+def fetch_weights(repo, filename, revision):
+    """The path of one weights file at one commit, downloaded if it is not already cached."""
+    from huggingface_hub import hf_hub_download
+
+    return hf_hub_download(repo, filename, revision=revision)
+
+
 def tabpfn(trials, jobs):
     """TabPFN v2 as published. Newer versions' weights are not licensed for commercial use."""
     import sklearn.utils._dataframe as frames
@@ -105,14 +125,23 @@ def tabpfn(trials, jobs):
 
     # without the flag, more than 1,000 rows are refused on a CPU, for speed
     return TabPFNClassifier.create_default_for_version(
-        ModelVersion.V2, device="cpu", ignore_pretraining_limits=True, random_state=0
+        ModelVersion.V2,
+        model_path=fetch_weights(*TABPFN_WEIGHTS),
+        device="cpu",
+        ignore_pretraining_limits=True,
+        random_state=0,
     )
 
 
 def tabicl(trials, jobs):
     from tabicl import TabICLClassifier
 
-    return TabICLClassifier(checkpoint_version="tabicl-classifier-v2-20260212.ckpt", device="cpu", random_state=0)
+    return TabICLClassifier(
+        model_path=fetch_weights(*TABICL_WEIGHTS),
+        checkpoint_version=TABICL_WEIGHTS[1],
+        device="cpu",
+        random_state=0,
+    )
 
 
 MODELS = {

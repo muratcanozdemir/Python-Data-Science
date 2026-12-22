@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from pyds import budget as b
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
+from pyds.forecasting import budget as b
 
 
 def shop(n=300, days=420, seed=0):
@@ -101,7 +101,7 @@ def test_the_teacher_is_asked_once(tmp_path, monkeypatch):
         calls.append(len(histories))
         return np.ones((len(histories), horizon, len(LEVELS)))
 
-    monkeypatch.setattr("pyds.foundation.chronos_quantiles", fake)
+    monkeypatch.setattr("pyds.forecasting.foundation.chronos_quantiles", fake)
     history = shop(25)[:, :400]
     first = b.ask_teacher(history, tmp_path / "t.npz", batch=10, log=lambda m: None)
     again = b.ask_teacher(history, tmp_path / "t.npz", batch=10, log=lambda m: None)

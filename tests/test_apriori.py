@@ -3,7 +3,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from pyds.apriori import apriori, rules
+from pyds.tables.apriori import apriori, rules
 
 
 @pytest.mark.parametrize("seed", range(20))

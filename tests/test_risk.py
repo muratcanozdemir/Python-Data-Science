@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from pyds.risk import constant, ewma, garch
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
+from pyds.forecasting.risk import constant, ewma, garch
 
 RETURNS = np.random.default_rng(0).standard_t(5, 600) * 0.02
 SPLIT = 400

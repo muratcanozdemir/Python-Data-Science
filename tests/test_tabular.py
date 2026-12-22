@@ -4,7 +4,7 @@ import pytest
 from sklearn.naive_bayes import GaussianNB
 from sklearn.utils import Bunch
 
-from pyds import tabular
+from pyds.tables import tabular
 
 
 def table(data_id=1, rows=90, classes=3):
@@ -44,9 +44,13 @@ def test_models_cope_with_words_and_gaps(name):
     assert scores["auc"] > 0.8 and scores["accuracy"] > 0.6 and scores["seconds"] > 0
 
 
-def test_pretrained_models_can_be_built_without_downloading_them():
+def test_pretrained_models_can_be_built_without_downloading_them(monkeypatch):
+    asked = []
+    monkeypatch.setattr(tabular, "fetch_weights", lambda *pinned: asked.append(pinned) or "weights.ckpt")
     assert tabular.tabpfn(0, 1).__class__.__name__ == "TabPFNClassifier"
     assert tabular.tabicl(0, 1).__class__.__name__ == "TabICLClassifier"
+    assert asked == [tabular.TABPFN_WEIGHTS, tabular.TABICL_WEIGHTS]
+    assert all(len(commit) == 40 for _, _, commit in asked)
 
 
 def quick(trials, jobs):

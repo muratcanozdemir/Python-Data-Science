@@ -16,7 +16,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from pyds import charlm, longmem
+from pyds.language import charlm, longmem
 
 TAIL, GRAM = 128, 9  # scored bytes per window; a byte "repeats" when it and the 8 before it appeared earlier
 EDGES = (0, 64, 256, 1024, 4096)  # distances back to the earlier copy, in bytes

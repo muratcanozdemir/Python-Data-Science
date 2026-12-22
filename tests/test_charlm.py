@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import torch
 
-from pyds import charlm
+from pyds.language import charlm
 
 
 def small(kind):
@@ -151,7 +151,7 @@ def test_gap_interval():
 
 def test_counting_agrees_with_the_plain_version_it_replaces():
     pytest.importorskip("keras")
-    from pyds import text
+    from pyds.language import text
 
     rng = np.random.default_rng(0)
     train, held_out = rng.integers(0, 4, 500), rng.integers(0, 4, 101)

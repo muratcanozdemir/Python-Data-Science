@@ -3,7 +3,7 @@ import zipfile
 import numpy as np
 import pytest
 
-from pyds import recommend as rec
+from pyds.tables import recommend as rec
 
 TRAIN = np.array(
     [

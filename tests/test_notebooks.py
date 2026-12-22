@@ -15,7 +15,7 @@ CHAPTERS = sorted((ROOT / "book/chapters").glob("*.ipynb"))
 # Stands in for the pretrained model, so the test needs no download: it repeats each series' recent quantiles.
 STAND_IN_MODEL = """
 import numpy as np
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
 def chronos_quantiles(histories, horizon, levels=LEVELS):
     return np.stack([np.tile(np.quantile(h[-24:], levels), (horizon, 1)) for h in histories])
 """
@@ -40,7 +40,7 @@ runs = load_skab(None)
 # Stands in for the bearing recordings: noise, long enough to be cut into windows both ways.
 STAND_IN_BEARINGS = """
 import numpy as np
-from pyds.bearings import RECORDINGS
+from pyds.signals.bearings import RECORDINGS
 def load_signals(folder):
     rng = np.random.default_rng(0)
     return {r: rng.standard_normal(25_000) for r in RECORDINGS}
@@ -72,7 +72,7 @@ import pathlib, tempfile
 import numpy as np
 import torch
 from transformers import BertConfig, BertModel, BertTokenizerFast
-import pyds.intents
+import pyds.language.intents
 words = [f"word{i}" for i in range(12)]
 vocabulary = pathlib.Path(tempfile.mkdtemp()) / "vocab.txt"
 vocabulary.write_text(chr(10).join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *words]))
@@ -81,7 +81,7 @@ def load_encoder():
     torch.manual_seed(0)
     config = BertConfig(vocab_size=len(small), hidden_size=16, num_hidden_layers=1, num_attention_heads=2)
     return small, BertModel(config).eval()
-pyds.intents.load_encoder = load_encoder
+pyds.language.intents.load_encoder = load_encoder
 kinds = ["card_arrival", "card_delivery_estimate", "lost_or_stolen_card"]
 rows = [(f"{words[k]} {words[3 + i % 9]}", kinds[k]) for k in range(3) for i in range(30)]
 def load_banking77(folder):
@@ -125,7 +125,7 @@ import pathlib, tempfile
 import numpy as np
 import torch
 from transformers import BertConfig, BertForSequenceClassification, BertModel, BertTokenizerFast
-import pyds.search
+import pyds.language.search
 words = [f"word{i}" for i in range(20)]
 vocabulary = pathlib.Path(tempfile.mkdtemp()) / "vocab.txt"
 vocabulary.write_text(chr(10).join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *words]))
@@ -133,10 +133,10 @@ small = BertTokenizerFast(str(vocabulary))
 config = BertConfig(vocab_size=len(small), hidden_size=16, num_hidden_layers=1, num_attention_heads=2, num_labels=1)
 def load_encoder(name):
     torch.manual_seed(len(name))
-    return pyds.search.Encoder(small, BertModel(config), "mean", "", 32)
+    return pyds.language.search.Encoder(small, BertModel(config), "mean", "", 32)
 def load_reranker():
     torch.manual_seed(0)
-    return pyds.search.Reranker(small, BertForSequenceClassification(config), length=64)
+    return pyds.language.search.Reranker(small, BertForSequenceClassification(config), length=64)
 rng = np.random.default_rng(0)
 documents = [" ".join(rng.choice(words, 8)) for _ in range(150)]
 ids = [str(i) for i in range(150)]
@@ -149,7 +149,7 @@ splits = {"test": (claims, [{str(i)} for i in range(30)])}
 STAND_IN_ENGINES = """
 import numpy as np
 import pandas as pd
-from pyds.survival import COLUMNS, FLEETS, SENSORS
+from pyds.tables.survival import COLUMNS, FLEETS, SENSORS
 def load_cmapss(folder):
     rng = np.random.default_rng(0)
     def engines(count):
@@ -191,7 +191,7 @@ def build_spectrum_cnn(length, classes):
 # Stands in for the citation graph: papers that mostly cite their own subject, with words that hint at it.
 STAND_IN_PAPERS = """
 import numpy as np
-from pyds.graph import PARTS
+from pyds.tables.graph import PARTS
 def load_arxiv(folder):
     rng = np.random.default_rng(0)
     labels = rng.integers(0, 4, 400)
@@ -354,7 +354,7 @@ def sandbox(tmp_path_factory):
 # Stands in for the M5 sales and for the slow forecaster: made-up counts, and a "teacher" that repeats recent quantiles.
 STAND_IN_M5 = """
 import numpy as np
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
 import pandas as pd
 def fake_teacher(histories, horizon, levels=LEVELS):
     return np.stack([np.tile(np.quantile(h[-28:], levels), (horizon, 1)) for h in histories])
@@ -389,12 +389,12 @@ cube = (rng.normal(0, 1, (10, 103))[labels] + rng.normal(0, 0.3, (90, 90, 103)))
 from transformers import Dinov2Config, Dinov2Model
 def load_dinov2():
     return Dinov2Model(Dinov2Config(hidden_size=16, num_hidden_layers=1, num_attention_heads=2, image_size=112))
-from pyds.hypersigma import Encoder
+from pyds.vision.hypersigma import Encoder
 def load_hypersigma(folder):
     return Encoder(width=16, depth=1, heads=2).eval()
 """
 
-CHRONOS = ("from pyds.foundation import chronos_quantiles", STAND_IN_MODEL)
+CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN_MODEL)
 
 # What makes each chapter small enough to test: text in its code, and what goes there instead.
 # Every entry has to be found, so that a chapter cannot change and quietly start training or downloading in full.
@@ -428,9 +428,9 @@ SHORTCUTS = {
     ],
     "10-fault-diagnosis-cnn": [
         ('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS),
-        ("from pyds.cnn import build_cnn", STAND_IN_CNN),
-        ("from pyds.cnn import build_spectrum_cnn", STAND_IN_SPECTRUM_CNN),
-        ("from pyds.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS),
+        ("from pyds.vision.cnn import build_cnn", STAND_IN_CNN),
+        ("from pyds.vision.cnn import build_spectrum_cnn", STAND_IN_SPECTRUM_CNN),
+        ("from pyds.forecasting.foundation import chronos_embeddings", STAND_IN_EMBEDDINGS),
         ("EPOCHS = 10", "EPOCHS = 1"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
     ],

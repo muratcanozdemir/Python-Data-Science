@@ -4,7 +4,7 @@ import numpy as np
 from arch import arch_model
 from scipy.stats import norm
 
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
 
 
 def constant(returns, split, levels=LEVELS):

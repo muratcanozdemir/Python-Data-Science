@@ -10,7 +10,7 @@ import numpy as np
 import scipy.io
 from scipy.signal import butter, hilbert, sosfiltfilt
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = "https://engineering.case.edu/sites/default/files/{}.mat"
 RATE = 12_000

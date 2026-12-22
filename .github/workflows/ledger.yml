@@ -23,7 +23,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked --no-dev
-      - run: uv run --no-sync python -m pyds.ledger
+      - run: uv run --no-sync python -m pyds.forecasting.ledger
       - name: Commit, and rebuild the book
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pyds.nics import load_checks, national_monthly, totals_by_state
+from pyds.tables.nics import load_checks, national_monthly, totals_by_state
 
 
 @pytest.fixture(scope="module")

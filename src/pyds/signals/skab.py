@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = "https://raw.githubusercontent.com/waico/SKAB/b2c0d46c2971dcbfe71e26087b6d231998bb91c2/data/{}"
 FILES = {

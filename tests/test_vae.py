@@ -1,7 +1,7 @@
 import keras
 import numpy as np
 
-from pyds.vae import VAE, kl_divergence
+from pyds.vision.vae import VAE, kl_divergence
 
 
 def test_kl_is_zero_for_a_standard_normal():

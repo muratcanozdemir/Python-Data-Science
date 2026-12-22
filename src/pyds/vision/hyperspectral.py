@@ -28,8 +28,8 @@ from sklearn.svm import SVC
 from torch import nn
 from torch.nn import functional as F
 
-from pyds.data import fetch
-from pyds.longmem import MambaBlock
+from pyds.core.data import fetch
+from pyds.language.longmem import MambaBlock
 
 MIRROR = "https://huggingface.co/datasets/danaroth/pavia/resolve/8582000f3769db8e19720efabd0692ad2edfde41/"
 FILES = {"PaviaU.mat": "165a3c7488995f54a19add47c7eed4cd", "PaviaU_gt.mat": "b8c3ba44b077c26e24220463aa855bd3"}
@@ -495,7 +495,7 @@ def general_features(scene, backbone, path=None, side=56, batch=64, log=None):
 
     It is shown the first three principal components of the pixel's window as if they were red, green and blue.
     """
-    from pyds.fewlabels import MEAN, STD, features
+    from pyds.vision.fewlabels import MEAN, STD, features
 
     low, high = np.percentile(scene.pca[..., :3], (1, 99), axis=(0, 1))
     colour = np.clip((scene.pca[..., :3] - low) / (high - low), 0, 1)
@@ -515,7 +515,7 @@ def hyperspectral_features(scene, cube, encoder, path=None, batch=32, log=None):
     It is shown what the other window methods see, the same 9 x 9 pixels, enlarged to the 64 x 64 it was pretrained
     on: the first 100 of the 103 bands, scaled as in its pretraining.
     """
-    from pyds.hypersigma import BANDS, SCALE, SIDE
+    from pyds.vision.hypersigma import BANDS, SCALE, SIDE
 
     windows = Windows(cube[..., :BANDS] / SCALE, scene.windows["pca"].window)
 

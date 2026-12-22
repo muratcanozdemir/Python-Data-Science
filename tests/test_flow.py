@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pyds.flow import FlowBatches, build_velocity_net, frechet_distance, interpolate, sample
+from pyds.vision.flow import FlowBatches, build_velocity_net, frechet_distance, interpolate, sample
 
 
 def test_interpolation_ends_and_velocity():

@@ -1,0 +1,47 @@
+# Data and licences
+
+What each chapter downloads, under what terms, and where the weights it uses are pinned. The terms are the ones the source or the chapter states; where none is stated, this page says so. It is a guide, not legal advice: read the source's own terms before reusing anything commercially.
+
+Nothing here is redistributed. Every dataset is downloaded on first use into `book/data/`, which Git ignores, and every download is checked against what was published.
+
+## Datasets
+
+| Chapter | Data | Terms as stated | Take care with |
+|---|---|---|---|
+| 2 | US firearm background checks (BuzzFeed News extraction) | MIT | |
+| 3 | Titanic passengers (OpenML 40945) | Public on OpenML | |
+| 4 | MovieLens 100K | GroupLens does not allow redistribution | Research use; ask GroupLens before commercial use |
+| 5, 6 | None (generated) | | |
+| 7 | Bitcoin daily price (Blockchain.com charts API) | None stated here | The API's own terms |
+| 8 | MNIST (through Keras) | None stated here | |
+| 9 | SKAB pump recordings | GPL-3.0 | Copyleft |
+| 10 | Case Western Reserve bearing recordings | None stated here | |
+| 11, 19, 20 | Shakespeare (TensorFlow's copy); enwik8, the first 100 million bytes of English Wikipedia | Public domain; GFDL | enwik8 is share-alike |
+| 12 | EuroSAT images | MIT | |
+| 13 | Banking77 | CC BY 4.0 | |
+| 14 | MineThatData e-mail test | None stated by the author | Downloaded, never copied |
+| 15 | SciFact claims and abstracts | Claims CC BY 4.0; abstracts ODC-By 1.0 | |
+| 16 | NASA C-MAPSS | NASA states none; the Zenodo copy is CC BY 4.0 | |
+| 17 | ogbn-arxiv | ODC-By | |
+| 18 | 35 OpenML-CC18 tables | Public on OpenML | |
+| 21 | American Community Survey microdata | US government statistics | |
+| 22 | M5 sales (Zenodo copy of Kaggle's data) | CC BY 4.0 | |
+| 23 | Speech Commands v0.02 (a Hugging Face upload) | CC BY 4.0 | |
+| 24 | Pavia University scene | None stated | Downloaded from a pinned mirror, never copied |
+
+## Pretrained weights
+
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py` and `tabular.py`.
+
+| Chapters | Weights | Licence | Take care with |
+|---|---|---|---|
+| 2, 7, 10, 22 and the ledger | Chronos-2 | Apache-2.0 | |
+| 12, 24 | DINOv2-small | Apache-2.0 | |
+| 13, 15 | all-MiniLM-L6-v2 | Apache-2.0 | |
+| 15 | bge-small-en-v1.5 | MIT | |
+| 15 | ms-marco-MiniLM-L6-v2 reranker | Apache-2.0 | Trained on MS MARCO, whose data is offered for non-commercial research |
+| 18 | TabPFN v2 | Prior Labs License ("Built with PriorLabs-TabPFN") | Newer TabPFN weights are not licensed for commercial use, so v2 is pinned |
+| 18 | TabICLv2 | BSD-3-Clause | |
+| 24 | HyperSIGMA | Apache-2.0 | |
+
+The code is GPL-3.0-only, except where a chapter credits another author.
