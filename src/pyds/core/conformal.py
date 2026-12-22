@@ -5,7 +5,7 @@ Romano, Patterson and Candès, "Conformalized Quantile Regression", NeurIPS 2019
 
 import numpy as np
 
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
 
 
 def conformalize(forecasts, actual, origins, window=60, levels=LEVELS):

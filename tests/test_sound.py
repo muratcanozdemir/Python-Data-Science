@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pyds import sound as s
+from pyds.signals import sound as s
 
 
 def tones(n=12, seed=0):

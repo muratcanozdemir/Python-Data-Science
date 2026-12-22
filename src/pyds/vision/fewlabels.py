@@ -19,7 +19,7 @@ from sklearn.preprocessing import StandardScaler
 from torch import nn
 from torch.nn import functional as F
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = "https://zenodo.org/api/records/7711810/files/EuroSAT_RGB.zip/content"
 MD5 = "f46e308c4d50d4bf32fedad2d3d62f3b"

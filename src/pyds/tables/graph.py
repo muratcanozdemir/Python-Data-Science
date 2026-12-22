@@ -17,7 +17,7 @@ import scipy.sparse as sp
 import torch
 from torch import nn
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = "https://snap.stanford.edu/ogb/data/nodeproppred/arxiv.zip"
 MD5 = "0ffca92e524249099541ba75cd9235ac"

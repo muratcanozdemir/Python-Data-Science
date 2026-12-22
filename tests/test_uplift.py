@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pyds import uplift as u
+from pyds.tables import uplift as u
 
 
 @pytest.fixture

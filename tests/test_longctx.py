@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from pyds import longctx
+from pyds.language import longctx
 
 
 def test_distances_find_the_last_earlier_copy():

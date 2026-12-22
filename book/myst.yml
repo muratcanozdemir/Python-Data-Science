@@ -8,6 +8,7 @@ project:
   toc:
     - file: intro.md
     - file: ledger.md
+    - file: data-and-licences.md
     - title: Exploring data
       children:
         - file: chapters/02-firearm-checks.ipynb

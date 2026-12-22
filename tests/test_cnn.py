@@ -1,6 +1,6 @@
 import numpy as np
 
-from pyds.cnn import build_cnn, build_spectrum_cnn
+from pyds.vision.cnn import build_cnn, build_spectrum_cnn
 
 
 def test_outputs_class_probabilities():

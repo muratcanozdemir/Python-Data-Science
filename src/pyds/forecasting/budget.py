@@ -18,8 +18,8 @@ from sklearn.cluster import KMeans
 from sklearn.ensemble import HistGradientBoostingRegressor
 from torch import nn
 
-from pyds.data import fetch
-from pyds.scoring import LEVELS
+from pyds.core.data import fetch
+from pyds.core.scoring import LEVELS
 
 URL = "https://zenodo.org/api/records/12636070/files/m5-forecasting-accuracy.zip/content"
 MD5 = "86f57416a314197f40a17cc6fc60cbb4"
@@ -149,7 +149,7 @@ def predict_global_trees(models, history):
 
 def ask_teacher(history, cache, batch=500, log=print):
     """Chronos-2's quantile forecasts for each history, kept on disk so that a rerun does not ask again."""
-    from pyds.foundation import chronos_quantiles
+    from pyds.forecasting.foundation import chronos_quantiles
 
     cache = Path(cache)
     if cache.exists():

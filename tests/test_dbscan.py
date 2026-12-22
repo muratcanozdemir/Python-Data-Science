@@ -7,7 +7,7 @@ import pytest
 from sklearn.cluster import DBSCAN
 from sklearn.metrics import adjusted_rand_score
 
-from pyds.dbscan import DDBSCAN
+from pyds.tables.dbscan import DDBSCAN
 
 
 def fit(points, eps, min_pts):

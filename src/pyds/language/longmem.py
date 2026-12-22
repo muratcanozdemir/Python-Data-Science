@@ -15,7 +15,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from pyds import charlm
+from pyds.language import charlm
 
 torch.set_flush_denormal(True)  # see charlm: denormal numbers make a CPU many times slower
 

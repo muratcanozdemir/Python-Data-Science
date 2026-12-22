@@ -19,7 +19,7 @@ from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = "https://zenodo.org/records/15346912/files/CMAPSSData.zip?download=1"
 MD5 = "79a22f36e80606c69d0e9e4da5bb2b7a"

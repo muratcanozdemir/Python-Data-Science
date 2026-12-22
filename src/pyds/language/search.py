@@ -20,7 +20,7 @@ from scipy import sparse
 from sklearn.feature_extraction.text import CountVectorizer
 from torch.nn import functional as F
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip"
 MD5 = "5f7d1de60b170fc8027bb7898e2efca1"

@@ -4,7 +4,7 @@ import numpy as np
 from scipy.stats import norm
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
 
 
 def seasonal_naive(history, horizon, levels=LEVELS):

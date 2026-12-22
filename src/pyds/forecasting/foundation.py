@@ -4,7 +4,7 @@ from functools import cache
 
 import numpy as np
 
-from pyds.scoring import LEVELS
+from pyds.core.scoring import LEVELS
 
 MODEL = "amazon/chronos-2"  # Apache-2.0
 REVISION = "29ec3766d36d6f73f0696f85560a422f50e8498c"

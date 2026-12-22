@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pyds.text import (
+from pyds.language.text import (
     bits_per_character,
     build_corpus,
     build_lstm,

@@ -20,7 +20,7 @@ from threadpoolctl import threadpool_limits
 from torch import nn
 from torch.nn import functional as F
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = (
     "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/"

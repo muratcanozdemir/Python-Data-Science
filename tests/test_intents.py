@@ -5,7 +5,7 @@ import pytest
 import torch
 from transformers import BertConfig, BertModel, BertTokenizerFast
 
-from pyds import intents
+from pyds.language import intents
 
 WORDS = ["card", "lost", "my", "i", "rate", "exchange", "what", "is", "the"]
 

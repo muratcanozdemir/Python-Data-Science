@@ -17,7 +17,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import KFold, StratifiedKFold
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 BASE = "https://www2.census.gov/programs-surveys/acs/data/pums"
 # year, state file code, state number, md5 of the published zip file

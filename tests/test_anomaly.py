@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pyds.anomaly import (
+from pyds.signals.anomaly import (
     FIT,
     TRAIN,
     autoencoder,
@@ -11,7 +11,7 @@ from pyds.anomaly import (
     score_run,
     t_squared,
 )
-from pyds.skab import FILES
+from pyds.signals.skab import FILES
 
 
 @pytest.fixture(scope="module")

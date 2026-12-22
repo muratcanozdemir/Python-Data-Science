@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from pyds import hyperspectral as h
+from pyds.vision import hyperspectral as h
 
 
 def stand_in_scene(rows=90, cols=90, bands=103, seed=0):
@@ -108,7 +108,7 @@ def test_progress_is_logged_and_general_features_are_kept(tmp_path):
 def test_the_pretrained_encoder_is_read_without_running_code_from_the_file(tmp_path):
     import argparse
 
-    from pyds import hypersigma
+    from pyds.vision import hypersigma
 
     torch.manual_seed(0)
     saved = hypersigma.Encoder(width=16, depth=2, heads=2)

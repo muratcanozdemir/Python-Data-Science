@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pyds.titanic import (
+from pyds.tables.titanic import (
     FEATURES,
     add_family_size,
     best_threshold,

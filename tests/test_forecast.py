@@ -1,6 +1,6 @@
 import numpy as np
 
-from pyds.forecast import build_rnn, make_windows
+from pyds.forecasting.forecast import build_rnn, make_windows
 
 PRICES = 100 * np.exp(np.cumsum(np.random.default_rng(0).normal(0, 0.02, 200)))
 

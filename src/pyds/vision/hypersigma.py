@@ -13,7 +13,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = (
     "https://huggingface.co/WHU-Sigma/HyperSIGMA/resolve/e0567395fbdfddbae994695baf5fc73358a1ec3c/"

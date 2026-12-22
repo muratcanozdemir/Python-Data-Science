@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pyds.bearings import (
+from pyds.signals.bearings import (
     LENGTH,
     ORDERS,
     RATE,

@@ -1,7 +1,7 @@
 import numpy as np
 
-from pyds.conformal import conformalize
-from pyds.scoring import LEVELS, coverage
+from pyds.core.conformal import conformalize
+from pyds.core.scoring import LEVELS, coverage
 
 
 def made_up(spread, n=400, horizon=3):

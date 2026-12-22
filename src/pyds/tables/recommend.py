@@ -7,7 +7,7 @@ import pandas as pd
 from scipy.sparse.linalg import svds
 from sklearn.metrics.pairwise import cosine_similarity
 
-from pyds.data import fetch
+from pyds.core.data import fetch
 
 URL = "https://files.grouplens.org/datasets/movielens/ml-100k.zip"
 MD5 = "0e33842e24a9c977be4e0107933c0723"

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from scipy.special import expit, logit
 
-from pyds import shift as s
+from pyds.tables import shift as s
 
 
 def people(n, seed=0):

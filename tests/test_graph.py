@@ -5,7 +5,7 @@ import zipfile
 import numpy as np
 import pytest
 
-from pyds import graph as g
+from pyds.tables import graph as g
 
 
 @pytest.fixture(scope="module")

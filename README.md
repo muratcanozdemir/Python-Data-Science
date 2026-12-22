@@ -6,8 +6,9 @@ Machine-learning projects as a [Jupyter Book](https://jupyterbook.org/), publish
 
 | Path | Contents |
 |---|---|
-| `src/pyds/` | The code behind each chapter |
+| `src/pyds/` | The code behind each chapter, in six subpackages: `core`, `forecasting`, `tables`, `language`, `vision`, `signals` |
 | `book/chapters/` | One notebook per project, with stored outputs |
+| `book/data-and-licences.md` | What each chapter downloads and the terms it comes under |
 | `ledger/` | Forecasts written down before their outcomes |
 | `tests/` | Unit tests for `pyds`, and checks on the notebooks |
 
@@ -43,8 +44,31 @@ Outputs are stored in the notebooks, so this is only needed after changing code.
 uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace book/chapters/*.ipynb
 ```
 
-Chapters 2, 7 and 10 download the [Chronos-2](https://huggingface.co/amazon/chronos-2) weights (about 500 MB) the first time.
+Each chapter downloads its data on first use into `book/data/` (ignored by Git), and keeps long results there so a second run is quick. Delete a chapter's folder to run it afresh. Terms for every dataset and set of weights are on the [data and licences](book/data-and-licences.md) page. Sizes are what the download takes; times are for a CPU laptop, and "not recorded" means nobody timed it.
 
-Chapter 9 downloads the pump recordings (about 4 MB). Chapter 10 downloads the bearing recordings (about 140 MB). Chapter 12 downloads the EuroSAT images and the [DINOv2-small](https://huggingface.co/facebook/dinov2-small) weights (about 90 MB each). Chapter 13 downloads the Banking77 queries (about 1 MB) and the [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) weights (about 90 MB). Chapter 14 downloads the e-mail test results (about 4 MB). Chapter 15 downloads the SciFact claims (about 3 MB) and the [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) and [cross-encoder](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) weights (about 220 MB together), and takes about a quarter of an hour. Chapter 16 downloads the simulated engine data (about 12 MB) and takes about ten minutes. Chapter 17 downloads the citation graph (about 80 MB) and takes about an hour and a half. Chapter 18 downloads 35 small tables from OpenML and the [TabPFN v2](https://huggingface.co/Prior-Labs/TabPFN-v2-clf) (*Built with PriorLabs-TabPFN*) and [TabICLv2](https://huggingface.co/jingang/TabICL) weights, and takes about three hours; it keeps its results in `book/data/tabular/`, so delete that folder to run it afresh. Chapters 8, 10, 11, 12 and 13 train for a long time on a CPU: chapter 8 takes about three hours, chapter 11 about five and a half, and the other three several more.
+| Chapter | Downloads | Full re-run |
+|---|---|---|
+| 2 | Firearm checks (1 MB); [Chronos-2](https://huggingface.co/amazon/chronos-2) weights (about 500 MB, shared with 7, 10 and 22) | not recorded |
+| 3, 4, 5, 6 | Titanic, MovieLens (5 MB); nothing for 5 and 6 | not recorded |
+| 7 | Bitcoin prices; Chronos-2 | not recorded |
+| 8 | MNIST (through Keras) | about 3 hours |
+| 9 | Pump recordings (4 MB) | not recorded |
+| 10 | Bearing recordings (140 MB); Chronos-2 | several hours |
+| 11 | Shakespeare (1 MB) | about 5.5 hours |
+| 12 | EuroSAT images and [DINOv2-small](https://huggingface.co/facebook/dinov2-small) weights (about 90 MB each) | several hours |
+| 13 | Banking77 (1 MB); [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) weights (90 MB) | several hours |
+| 14 | E-mail test results (4 MB) | not recorded |
+| 15 | SciFact (3 MB); [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) and [cross-encoder](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) weights (220 MB together) | about 15 minutes |
+| 16 | Simulated engine data (12 MB) | about 10 minutes |
+| 17 | Citation graph (80 MB) | about 1.5 hours |
+| 18 | 35 OpenML tables; [TabPFN v2](https://huggingface.co/Prior-Labs/TabPFN-v2-clf) (*Built with PriorLabs-TabPFN*) and [TabICLv2](https://huggingface.co/jingang/TabICL) weights; results in `book/data/tabular/` | about 3 hours |
+| 19 | enwik8 (35 MB); results in `book/data/charlm/` (430 MB) | not recorded |
+| 20 | enwik8; results in `book/data/longctx/` | 3 to 32 hours per run |
+| 21 | American Community Survey files (340 MB) | not recorded |
+| 22 | M5 sales (55 MB); Chronos-2 answers kept in `book/data/m5/` | 11 minutes to rebuild the cache |
+| 23 | Speech Commands (4.6 GB on disk) | not recorded |
+| 24 | Pavia University scene and HyperSIGMA weights (1.5 GB on disk) | not recorded |
+
+The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 
 Pushing to `master` tests the code, builds the book and deploys it with GitHub Actions.

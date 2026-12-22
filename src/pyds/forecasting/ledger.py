@@ -1,6 +1,6 @@
 """A ledger of Bitcoin forecasts, each written down before its outcome exists.
 
-Run weekly by `.github/workflows/ledger.yml`:  python -m pyds.ledger
+Run weekly by `.github/workflows/ledger.yml`:  python -m pyds.forecasting.ledger
 It fills in the outcomes that have arrived, adds one forecast a week, and rewrites the page in the book.
 """
 
@@ -12,8 +12,8 @@ import pandas as pd
 from arch import arch_model
 from scipy.stats import norm
 
-from pyds.foundation import chronos_quantiles
-from pyds.scoring import LEVELS, coverage, pinball
+from pyds.core.scoring import LEVELS, coverage, pinball
+from pyds.forecasting.foundation import chronos_quantiles
 
 HISTORY = "https://github.com/muratcanozdemir/Python-Data-Science/commits/master/ledger/bitcoin.csv"
 SOURCE = "https://api.blockchain.info/charts/market-price?timespan=all&sampled=false&format=csv"

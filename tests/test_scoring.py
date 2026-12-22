@@ -1,6 +1,6 @@
 import numpy as np
 
-from pyds.scoring import LEVELS, block_interval, coverage, pinball, pinball_gap
+from pyds.core.scoring import LEVELS, block_interval, coverage, pinball, pinball_gap
 
 
 def test_pinball_by_hand():

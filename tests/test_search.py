@@ -6,7 +6,7 @@ import pytest
 import torch
 from transformers import BertConfig, BertForSequenceClassification, BertModel, BertTokenizerFast
 
-from pyds import search
+from pyds.language import search
 
 DOCUMENTS = ["the heart pumps blood", "the liver filters blood", "blood blood blood and more about the heart"]
 
