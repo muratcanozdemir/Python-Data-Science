@@ -42,6 +42,7 @@ project:
         - file: chapters/26-finding-groups.ipynb
         - file: chapters/27-odd-row-out.ipynb
         - file: chapters/28-link-prediction.ipynb
+        - file: chapters/29-speech-on-a-budget.ipynb
 site:
   template: book-theme
   options:

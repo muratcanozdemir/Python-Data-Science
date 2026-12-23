@@ -338,6 +338,7 @@ def sandbox(tmp_path_factory):
             "groups",
             "outliers",
             "links",
+            "asr",
             "scifact",
             "skab",
             "tabular",
@@ -465,6 +466,14 @@ a, b = rng.integers(0, 600, (2, 6000))
 keep_pair = (group[a] == group[b]) & (a != b)
 citations = np.stack([a[keep_pair], b[keep_pair]]).astype(np.int64)
 labels, split = group, {}
+"""
+
+STAND_IN_WHISPER = """
+heard = {
+    snr: ([" Yes.", " Go.", " Hmm."] * len(test_clips), np.random.default_rng(3).normal(size=(3 * len(test_clips), 10)))
+    for snr in asr.SNRS
+}
+heard = {snr: (texts[: len(test_clips)], chances[: len(test_clips)]) for snr, (texts, chances) in heard.items()}
 """
 
 CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -633,6 +642,19 @@ SHORTCUTS = {
         ("DEC_EPOCHS = 10", "DEC_EPOCHS = 1"),
         ("sizes = (10, 25, 50, 100, 200, 400, 800)", "sizes = (10, 25, 50)"),
         ("TSNE(2, perplexity=30,", "TSNE(2, perplexity=10, max_iter=250,"),
+    ],
+    "29-speech-on-a-budget": [
+        (
+            'train_clips, train_labels = s.load_speech("../data/speech", "train", limit=TRAIN)',
+            STAND_IN_SPEECH + "train_clips, train_labels = fake_speech(240, 0)",
+        ),
+        (
+            'test_clips, test_labels = asr.subset(*s.load_speech("../data/speech", "test"), TEST)',
+            "test_clips, test_labels = fake_speech(240, 1)",
+        ),
+        ("SIZES = (100, 300, 1_000, 3_000, 10_000, 20_000)", "SIZES = (24, 48)"),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+        ("heard = asr.whisper_conditions(test_clips, CACHE)", STAND_IN_WHISPER),
     ],
     "27-odd-row-out": [
         ("DATASETS = list(o.FILES)", STAND_IN_OUTLIERS),
