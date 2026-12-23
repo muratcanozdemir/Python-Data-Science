@@ -295,6 +295,19 @@ data = {place: load_acs("../data/acs", place) for place in PLACES}
 """
 
 
+STAND_IN_FAIRNESS = """
+import numpy as np
+rng = np.random.default_rng(0)
+n = 4000
+woman = rng.integers(0, 2, n)
+age = rng.integers(17, 80, n).astype(float)
+hours = np.clip(rng.normal(41 - 6 * woman, 9, n), 1, 80).round()
+school = rng.integers(1, 25, n).astype(float)
+x = np.column_stack([age, school, hours])
+y = (rng.random(n) < 1 / (1 + np.exp(-(school - 16) / 4 - (hours - 38) / 12))).astype(int)
+"""
+
+
 def code_cells(path):
     return [c for c in nbformat.read(path, 4).cells if c.cell_type == "code"]
 
@@ -717,6 +730,11 @@ SHORTCUTS = {
         ("STACK_EXAMPLES = 20_000", "STACK_EXAMPLES = 200"),
         ("walks_per_node=5, length=20", "walks_per_node=1, length=8"),
         ("AUTOENCODER_EPOCHS = 30", "AUTOENCODER_EPOCHS = 1"),
+    ],
+    "31-fairness-audit": [
+        ('x, woman, y = fair.load("../data/acs", PLACE)', STAND_IN_FAIRNESS),
+        ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
+        ("BANDS = (3, 5, 10, 20)", "BANDS = (5, 10)"),
     ],
 }
 
