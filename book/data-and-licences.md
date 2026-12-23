@@ -30,6 +30,7 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 24 | Pavia University scene | None stated | Downloaded from a pinned mirror, never copied |
 | 25 | Online Retail II invoices (a Hugging Face copy of the UCI file, pinned by commit) | CC BY 4.0 on the UCI page | A third-party package says the donor allowed non-commercial use only; the UCI page is the source cited here |
 | 27 | 20 "classical" ADBench tables (GitHub, pinned by commit) | The ADBench repository is BSD-2-Clause; each table comes from an older source (ODDS, UCI) | The tables keep their sources' own terms, which ADBench does not restate |
+| 28 | ogbn-arxiv (as chapter 17) | ODC-By | |
 
 ## Pretrained weights
 

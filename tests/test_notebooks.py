@@ -337,6 +337,7 @@ def sandbox(tmp_path_factory):
             "retail",
             "groups",
             "outliers",
+            "links",
             "scifact",
             "skab",
             "tabular",
@@ -454,6 +455,16 @@ class FakeRegressor:
 
 
 regressor = FakeRegressor()
+"""
+
+STAND_IN_ARXIV_LINKS = """
+rng = np.random.default_rng(0)
+group = rng.integers(0, 6, 600)
+features = (np.eye(6)[group] @ rng.normal(size=(6, 16)) + rng.normal(0, 0.5, (600, 16))).astype(np.float32)
+a, b = rng.integers(0, 600, (2, 6000))
+keep_pair = (group[a] == group[b]) & (a != b)
+citations = np.stack([a[keep_pair], b[keep_pair]]).astype(np.int64)
+labels, split = group, {}
 """
 
 CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -627,6 +638,15 @@ SHORTCUTS = {
         ("DATASETS = list(o.FILES)", STAND_IN_OUTLIERS),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ("regressor = o.load_regressor()", STAND_IN_TABPFN_REGRESSOR),
+    ],
+    "28-link-prediction": [
+        ('features, labels, citations, split = graph.load_arxiv("../data/arxiv")', STAND_IN_ARXIV_LINKS),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+        ("TEST_POSITIVES = 3000", "TEST_POSITIVES = 100"),
+        ("PARTNERS = 1000", "PARTNERS = 50"),
+        ("STACK_EXAMPLES = 20_000", "STACK_EXAMPLES = 200"),
+        ("walks_per_node=5, length=20", "walks_per_node=1, length=8"),
+        ("AUTOENCODER_EPOCHS = 30", "AUTOENCODER_EPOCHS = 1"),
     ],
 }
 
