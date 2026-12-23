@@ -68,6 +68,7 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | 22 | M5 sales (55 MB); Chronos-2 answers kept in `book/data/m5/` | 11 minutes to rebuild the cache |
 | 23 | Speech Commands (4.6 GB on disk) | not recorded |
 | 24 | Pavia University scene and HyperSIGMA weights (1.5 GB on disk) | not recorded |
+| 25 | Online Retail II invoices (95 MB); results in `book/data/retail/` | about 1 hour |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 

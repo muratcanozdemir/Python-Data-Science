@@ -28,6 +28,7 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 22 | M5 sales (Zenodo copy of Kaggle's data) | CC BY 4.0 | |
 | 23 | Speech Commands v0.02 (a Hugging Face upload) | CC BY 4.0 | |
 | 24 | Pavia University scene | None stated | Downloaded from a pinned mirror, never copied |
+| 25 | Online Retail II invoices (a Hugging Face copy of the UCI file, pinned by commit) | CC BY 4.0 on the UCI page | A third-party package says the donor allowed non-commercial use only; the UCI page is the source cited here |
 
 ## Pretrained weights
 
