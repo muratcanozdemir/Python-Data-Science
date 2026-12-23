@@ -31,10 +31,11 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 25 | Online Retail II invoices (a Hugging Face copy of the UCI file, pinned by commit) | CC BY 4.0 on the UCI page | A third-party package says the donor allowed non-commercial use only; the UCI page is the source cited here |
 | 27 | 20 "classical" ADBench tables (GitHub, pinned by commit) | The ADBench repository is BSD-2-Clause; each table comes from an older source (ODDS, UCI) | The tables keep their sources' own terms, which ADBench does not restate |
 | 28 | ogbn-arxiv (as chapter 17) | ODC-By | |
+| 29 | Speech Commands v0.02 (as chapter 23) | CC BY 4.0 | |
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py` and `tabular.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py` and `asr.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
@@ -46,5 +47,6 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 18, 27 | TabPFN v2 | Prior Labs License ("Built with PriorLabs-TabPFN") | Newer TabPFN weights are not licensed for commercial use, so v2 is pinned |
 | 18 | TabICLv2 | BSD-3-Clause | |
 | 24 | HyperSIGMA | Apache-2.0 | |
+| 29 | Whisper-tiny | Apache-2.0 on its Hugging Face model card | OpenAI's own repository states the MIT licence for Whisper's code and weights; either is permissive |
 
 The code is GPL-3.0-only, except where a chapter credits another author.
