@@ -39,6 +39,7 @@ project:
         - file: chapters/23-find-the-same-sound.ipynb
         - file: chapters/24-hyperspectral-pavia.ipynb
         - file: chapters/25-what-goes-with-what.ipynb
+        - file: chapters/26-finding-groups.ipynb
 site:
   template: book-theme
   options:

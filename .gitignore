@@ -131,6 +131,7 @@ book/data/enwik8.zip
 book/data/charlm/
 book/data/pavia/
 book/data/retail/
+book/data/groups/
 
 # Model checkpoints from the long-memory runs; the JSON results are kept
 book/data/longctx/*.pt

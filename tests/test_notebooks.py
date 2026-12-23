@@ -335,6 +335,7 @@ def sandbox(tmp_path_factory):
             "openml",
             "pavia",
             "retail",
+            "groups",
             "scifact",
             "skab",
             "tabular",
@@ -409,6 +410,18 @@ frame = pd.DataFrame(rows, columns=["Invoice", "StockCode", "Quantity", "Invoice
 frame["InvoiceDate"] = pd.to_datetime("2010-01-01") + pd.to_timedelta(frame["Invoice"].astype(int) - 10000, unit="h")
 path = pathlib.Path(tempfile.mkdtemp()) / "retail.csv"
 frame.to_csv(path, index=False)
+"""
+
+STAND_IN_EUROSAT_GROUPS = """
+rng = np.random.default_rng(0)
+labels = np.repeat(np.arange(10), 60)
+images = np.clip(rng.normal(40 + 20 * labels[:, None, None, None], 12, (600, 64, 64, 3)), 0, 255).astype(np.uint8)
+classes = [str(k) for k in range(10)]
+"""
+
+STAND_IN_DINO_GROUPS = """
+centres = np.random.default_rng(1).normal(0, 1, (10, 768))
+dino = centres[labels] + np.random.default_rng(2).normal(0, 1.5, (len(labels), 768))
 """
 
 CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -567,6 +580,16 @@ SHORTCUTS = {
         ("ITEM2VEC_EPOCHS = 8", "ITEM2VEC_EPOCHS = 1"),
         ("TRANSFORMER_EPOCHS = 25", "TRANSFORMER_EPOCHS = 1"),
         ("SUPPORTS = (0.02, 0.01, 0.005, 0.003)", "SUPPORTS = (0.05, 0.02)"),
+    ],
+    "26-finding-groups": [
+        ('images, labels, classes = f.load_eurosat("../data/eurosat")', STAND_IN_EUROSAT_GROUPS),
+        ('dino = g.dino_features(images, CACHE / "dinov2.npy")', STAND_IN_DINO_GROUPS),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+        ("PER_CLASS = 1000", "PER_CLASS = 50"),
+        ("AUTOENCODER_EPOCHS = 20", "AUTOENCODER_EPOCHS = 1"),
+        ("DEC_EPOCHS = 10", "DEC_EPOCHS = 1"),
+        ("sizes = (10, 25, 50, 100, 200, 400, 800)", "sizes = (10, 25, 50)"),
+        ("TSNE(2, perplexity=30,", "TSNE(2, perplexity=10, max_iter=250,"),
     ],
 }
 
