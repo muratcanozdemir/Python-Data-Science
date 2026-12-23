@@ -29,6 +29,7 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 23 | Speech Commands v0.02 (a Hugging Face upload) | CC BY 4.0 | |
 | 24 | Pavia University scene | None stated | Downloaded from a pinned mirror, never copied |
 | 25 | Online Retail II invoices (a Hugging Face copy of the UCI file, pinned by commit) | CC BY 4.0 on the UCI page | A third-party package says the donor allowed non-commercial use only; the UCI page is the source cited here |
+| 27 | 20 "classical" ADBench tables (GitHub, pinned by commit) | The ADBench repository is BSD-2-Clause; each table comes from an older source (ODDS, UCI) | The tables keep their sources' own terms, which ADBench does not restate |
 
 ## Pretrained weights
 
@@ -41,7 +42,7 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 13, 15 | all-MiniLM-L6-v2 | Apache-2.0 | |
 | 15 | bge-small-en-v1.5 | MIT | |
 | 15 | ms-marco-MiniLM-L6-v2 reranker | Apache-2.0 | Trained on MS MARCO, whose data is offered for non-commercial research |
-| 18 | TabPFN v2 | Prior Labs License ("Built with PriorLabs-TabPFN") | Newer TabPFN weights are not licensed for commercial use, so v2 is pinned |
+| 18, 27 | TabPFN v2 | Prior Labs License ("Built with PriorLabs-TabPFN") | Newer TabPFN weights are not licensed for commercial use, so v2 is pinned |
 | 18 | TabICLv2 | BSD-3-Clause | |
 | 24 | HyperSIGMA | Apache-2.0 | |
 
