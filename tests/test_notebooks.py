@@ -334,6 +334,7 @@ def sandbox(tmp_path_factory):
             "speech",
             "openml",
             "pavia",
+            "retail",
             "scifact",
             "skab",
             "tabular",
@@ -392,6 +393,22 @@ def load_dinov2():
 from pyds.vision.hypersigma import Encoder
 def load_hypersigma(folder):
     return Encoder(width=16, depth=1, heads=2).eval()
+"""
+
+STAND_IN_RETAIL = """
+import pathlib, tempfile
+import numpy as np
+import pandas as pd
+rng = np.random.default_rng(0)
+rows = []
+for invoice in range(700):
+    group = rng.integers(3)
+    for code in rng.choice(np.arange(15) + 15 * group, 6, replace=False):
+        rows.append((str(10000 + invoice), f"{20000 + code}", 1, "2010-01-01 10:00:00", 1.0))
+frame = pd.DataFrame(rows, columns=["Invoice", "StockCode", "Quantity", "InvoiceDate", "Price"])
+frame["InvoiceDate"] = pd.to_datetime("2010-01-01") + pd.to_timedelta(frame["Invoice"].astype(int) - 10000, unit="h")
+path = pathlib.Path(tempfile.mkdtemp()) / "retail.csv"
+frame.to_csv(path, index=False)
 """
 
 CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -543,6 +560,13 @@ SHORTCUTS = {
         ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
         ("EPOCHS = 60", "EPOCHS = 1"),
         ("PER_CLASS = h.PER_CLASS", "PER_CLASS = 20"),
+    ],
+    "25-what-goes-with-what": [
+        ('path = b.fetch_retail("../data/retail/retail.csv")', STAND_IN_RETAIL),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+        ("ITEM2VEC_EPOCHS = 8", "ITEM2VEC_EPOCHS = 1"),
+        ("TRANSFORMER_EPOCHS = 25", "TRANSFORMER_EPOCHS = 1"),
+        ("SUPPORTS = (0.02, 0.01, 0.005, 0.003)", "SUPPORTS = (0.05, 0.02)"),
     ],
 }
 
