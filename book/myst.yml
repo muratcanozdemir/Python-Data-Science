@@ -43,6 +43,7 @@ project:
         - file: chapters/27-odd-row-out.ipynb
         - file: chapters/28-link-prediction.ipynb
         - file: chapters/29-speech-on-a-budget.ipynb
+        - file: chapters/30-search-then-read.ipynb
 site:
   template: book-theme
   options:

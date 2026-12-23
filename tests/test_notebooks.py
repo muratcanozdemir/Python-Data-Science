@@ -339,6 +339,7 @@ def sandbox(tmp_path_factory):
             "outliers",
             "links",
             "asr",
+            "rag",
             "scifact",
             "skab",
             "tabular",
@@ -474,6 +475,47 @@ heard = {
     for snr in asr.SNRS
 }
 heard = {snr: (texts[: len(test_clips)], chances[: len(test_clips)]) for snr, (texts, chances) in heard.items()}
+"""
+
+STAND_IN_RAG_DATA = """
+import numpy as np
+rng = np.random.default_rng(0)
+fake_words = [f"word{i}" for i in range(20)]
+ids = list(range(150))
+titles = [" ".join(rng.choice(fake_words, 3)) for _ in ids]
+sentences = [[" ".join(rng.choice(fake_words, 6)) for _ in range(4)] for _ in ids]
+
+
+def fake_claims(count, start):
+    out = []
+    for i in range(count):
+        doc = (start + i) % 150
+        text = " ".join(rng.choice(sentences[doc][0].split(), 3))
+        evidence = {doc: "SUPPORT"} if i % 3 == 0 else {doc: "CONTRADICT"} if i % 3 == 1 else {}
+        out.append((text, evidence))
+    return out
+
+
+claims = {"train": fake_claims(60, 0), "dev": fake_claims(30, 70)}
+"""
+
+STAND_IN_RAG_MODELS = """
+import pathlib, tempfile
+import torch
+from transformers import BertConfig, BertForSequenceClassification, BertModel, BertTokenizerFast
+import pyds.language.search
+vocabulary = pathlib.Path(tempfile.mkdtemp()) / "vocab.txt"
+vocabulary.write_text(chr(10).join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *fake_words]))
+small = BertTokenizerFast(str(vocabulary))
+one = BertConfig(vocab_size=len(small), hidden_size=16, num_hidden_layers=1, num_attention_heads=2, num_labels=1)
+three = BertConfig(
+    vocab_size=len(small), hidden_size=16, num_hidden_layers=1, num_attention_heads=2,
+    id2label={0: "contradiction", 1: "entailment", 2: "neutral"},
+)
+torch.manual_seed(0)
+encoder = pyds.language.search.Encoder(small, BertModel(one), "mean", "", 32)
+reranker = pyds.language.search.Reranker(small, BertForSequenceClassification(one), length=64)
+readers = {name: rag.Reader(small, BertForSequenceClassification(three), length=64) for name in rag.READERS}
 """
 
 CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -655,6 +697,12 @@ SHORTCUTS = {
         ("SIZES = (100, 300, 1_000, 3_000, 10_000, 20_000)", "SIZES = (24, 48)"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ("heard = asr.whisper_conditions(test_clips, CACHE)", STAND_IN_WHISPER),
+    ],
+    "30-search-then-read": [
+        ("ids, titles, sentences, claims = rag.load_labelled(CACHE)", STAND_IN_RAG_DATA),
+        ('encoder = se.load_encoder("BGE")', STAND_IN_RAG_MODELS),
+        ("reranker = se.load_reranker()\nreaders = {name: rag.load_reader(name) for name in rag.READERS}", "pass"),
+        ("TRAIN_CLAIMS = 250", "TRAIN_CLAIMS = 24"),
     ],
     "27-odd-row-out": [
         ("DATASETS = list(o.FILES)", STAND_IN_OUTLIERS),
