@@ -70,6 +70,7 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | 24 | Pavia University scene and HyperSIGMA weights (1.5 GB on disk) | not recorded |
 | 25 | Online Retail II invoices (95 MB); results in `book/data/retail/` | about 1 hour |
 | 26 | EuroSAT (as chapter 12); DINOv2-small features and clustering views kept in `book/data/groups/` | about 1 hour |
+| 27 | 20 ADBench tables (3 MB); TabPFN v2 regression weights (about 40 MB); results in `book/data/outliers/` | about 2 hours |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 

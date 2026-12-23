@@ -336,6 +336,7 @@ def sandbox(tmp_path_factory):
             "pavia",
             "retail",
             "groups",
+            "outliers",
             "scifact",
             "skab",
             "tabular",
@@ -422,6 +423,37 @@ classes = [str(k) for k in range(10)]
 STAND_IN_DINO_GROUPS = """
 centres = np.random.default_rng(1).normal(0, 1, (10, 768))
 dino = centres[labels] + np.random.default_rng(2).normal(0, 1.5, (len(labels), 768))
+"""
+
+STAND_IN_OUTLIERS = """
+DATASETS = ["6_cardio.npz", "29_Pima.npz"]
+
+
+def stand_in_table(folder, name):
+    rng = np.random.default_rng(len(name))
+    X = np.vstack([rng.normal(size=(300, 4)), rng.normal(0, 6, size=(15, 4))])
+    return X, np.r_[np.zeros(300), np.ones(15)].astype(int)
+
+
+o.load_dataset = stand_in_table
+"""
+
+STAND_IN_TABPFN_REGRESSOR = """
+import torch
+
+
+class FakeRegressor:
+    def fit(self, x, y):
+        return self
+
+    def predict(self, x, output_type="mean"):
+        return {
+            "logits": torch.as_tensor(x.mean(1), dtype=torch.float32),
+            "criterion": lambda logits, target: 0.5 * (target - logits) ** 2 + 0.9189,
+        }
+
+
+regressor = FakeRegressor()
 """
 
 CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN_MODEL)
@@ -590,6 +622,11 @@ SHORTCUTS = {
         ("DEC_EPOCHS = 10", "DEC_EPOCHS = 1"),
         ("sizes = (10, 25, 50, 100, 200, 400, 800)", "sizes = (10, 25, 50)"),
         ("TSNE(2, perplexity=30,", "TSNE(2, perplexity=10, max_iter=250,"),
+    ],
+    "27-odd-row-out": [
+        ("DATASETS = list(o.FILES)", STAND_IN_OUTLIERS),
+        ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
+        ("regressor = o.load_regressor()", STAND_IN_TABPFN_REGRESSOR),
     ],
 }
 
