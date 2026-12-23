@@ -32,10 +32,11 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 27 | 20 "classical" ADBench tables (GitHub, pinned by commit) | The ADBench repository is BSD-2-Clause; each table comes from an older source (ODDS, UCI) | The tables keep their sources' own terms, which ADBench does not restate |
 | 28 | ogbn-arxiv (as chapter 17) | ODC-By | |
 | 29 | Speech Commands v0.02 (as chapter 23) | CC BY 4.0 | |
+| 30 | SciFact, the authors' own release with SUPPORT and CONTRADICT labels (S3 bucket of the Allen Institute for AI, pinned by checksum) | Claims CC-BY-4.0; abstracts ODC-By 1.0 | The BEIR copy used in chapter 15 has no verdict labels |
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py` and `asr.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py` and `rag.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
@@ -48,5 +49,7 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 18 | TabICLv2 | BSD-3-Clause | |
 | 24 | HyperSIGMA | Apache-2.0 | |
 | 29 | Whisper-tiny | Apache-2.0 on its Hugging Face model card | OpenAI's own repository states the MIT licence for Whisper's code and weights; either is permissive |
+| 30 | nli-deberta-v3-xsmall reader | Apache-2.0 | Trained on SNLI and MultiNLI |
+| 30 | DeBERTa-v3-large-mnli-fever-anli-ling-wanli reader | MIT | Trained on MultiNLI, FEVER, ANLI, LingNLI and WANLI |
 
 The code is GPL-3.0-only, except where a chapter credits another author.
