@@ -17,7 +17,7 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 9 | SKAB pump recordings | GPL-3.0 | Copyleft |
 | 10 | Case Western Reserve bearing recordings | None stated here | |
 | 11, 19, 20 | Shakespeare (TensorFlow's copy); enwik8, the first 100 million bytes of English Wikipedia | Public domain; GFDL | enwik8 is share-alike |
-| 12 | EuroSAT images | MIT | |
+| 12, 26 | EuroSAT images | MIT | |
 | 13 | Banking77 | CC BY 4.0 | |
 | 14 | MineThatData e-mail test | None stated by the author | Downloaded, never copied |
 | 15 | SciFact claims and abstracts | Claims CC BY 4.0; abstracts ODC-By 1.0 | |
@@ -37,7 +37,7 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
 | 2, 7, 10, 22 and the ledger | Chronos-2 | Apache-2.0 | |
-| 12, 24 | DINOv2-small | Apache-2.0 | |
+| 12, 24, 26 | DINOv2-small | Apache-2.0 | |
 | 13, 15 | all-MiniLM-L6-v2 | Apache-2.0 | |
 | 15 | bge-small-en-v1.5 | MIT | |
 | 15 | ms-marco-MiniLM-L6-v2 reranker | Apache-2.0 | Trained on MS MARCO, whose data is offered for non-commercial research |
