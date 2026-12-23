@@ -33,6 +33,7 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 28 | ogbn-arxiv (as chapter 17) | ODC-By | |
 | 29 | Speech Commands v0.02 (as chapter 23) | CC BY 4.0 | |
 | 30 | SciFact, the authors' own release with SUPPORT and CONTRADICT labels (S3 bucket of the Allen Institute for AI, pinned by checksum) | Claims CC-BY-4.0; abstracts ODC-By 1.0 | The BEIR copy used in chapter 15 has no verdict labels |
+| 31 | American Community Survey microdata, California 2018 (as chapter 21) | US government statistics | Only age, schooling, hours worked and sex are read |
 
 ## Pretrained weights
 

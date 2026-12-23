@@ -44,6 +44,7 @@ project:
         - file: chapters/28-link-prediction.ipynb
         - file: chapters/29-speech-on-a-budget.ipynb
         - file: chapters/30-search-then-read.ipynb
+        - file: chapters/31-fairness-audit.ipynb
 site:
   template: book-theme
   options:

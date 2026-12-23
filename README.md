@@ -74,6 +74,7 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | 28 | ogbn-arxiv (as chapter 17); node2vec and graph autoencoder vectors in `book/data/links/` | about 2 hours |
 | 29 | Speech Commands (as chapter 23); Whisper-tiny weights (about 150 MB); results in `book/data/asr/` | about 2 hours |
 | 30 | SciFact release with verdict labels (3 MB); the two reader models (about 1.8 GB); results in `book/data/rag/` | about 2 hours |
+| 31 | American Community Survey, California 2018 (cached from chapter 21, 67 MB) | a few minutes |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 
