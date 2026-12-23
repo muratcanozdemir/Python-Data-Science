@@ -133,6 +133,7 @@ book/data/pavia/
 book/data/retail/
 book/data/groups/
 book/data/outliers/
+book/data/links/
 
 # Model checkpoints from the long-memory runs; the JSON results are kept
 book/data/longctx/*.pt

@@ -41,6 +41,7 @@ project:
         - file: chapters/25-what-goes-with-what.ipynb
         - file: chapters/26-finding-groups.ipynb
         - file: chapters/27-odd-row-out.ipynb
+        - file: chapters/28-link-prediction.ipynb
 site:
   template: book-theme
   options:
