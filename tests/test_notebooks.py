@@ -344,6 +344,7 @@ def sandbox(tmp_path_factory):
             "hillstrom",
             "acs",
             "m5",
+            "distill",
             "speech",
             "openml",
             "pavia",
@@ -581,6 +582,44 @@ donut = {
 }
 """
 
+# Stands in for the WikiText tokens, the teacher's answers and the trained students of chapter 33.
+STAND_IN_DISTILL_TOKENS = """
+import numpy as np
+def fake_tokens(folder, split, limit, teacher="pythia-70m"):
+    rng = np.random.default_rng({"train": 0, "valid": 1, "test": 2}[split])
+    return (rng.zipf(1.3, limit) % 5000).astype(np.uint16)
+d.read_tokens = fake_tokens
+"""
+
+STAND_IN_DISTILL_ANSWERS = """
+def fake_answers(count):
+    rng = np.random.default_rng(0)
+    shape = (count, d.CONTEXT, d.TOP)
+    return {
+        "index": rng.integers(0, 4096, shape).astype(np.uint16),
+        "prob": np.full(shape, 0.02, np.float16),
+        "true": rng.uniform(0.01, 0.5, shape[:2]).astype(np.float32),
+    }
+test_answers, answers = fake_answers(len(test_windows)), fake_answers(8)
+"""
+
+STAND_IN_DISTILL_RUNS = """
+rows = []
+for seed in (0, 1):
+    for position, tokens in enumerate((SMALL, MEDIUM, TEXT)):
+        for soft in (False, True):
+            if soft and tokens == TEXT:
+                continue
+            bits = 7 - 0.5 * position - 0.2 * soft
+            curve = [{"step": 100, "valid": bits + 0.5, "seconds": 1.0}, {"step": 200, "valid": bits, "seconds": 2.0}]
+            rows.append(dict(tokens=tokens, soft=soft, seed=seed, rate=1.5e-3, steps=STEPS, valid_bits=bits,
+                             test_bits=bits + 0.1, seconds=1.0, history=curve))
+for rate in (5e-4, 1.5e-3, 4.5e-3):
+    rows.append(dict(tokens=SMALL, soft=False, seed=0, rate=rate, steps=400, valid_bits=7.0, test_bits=7.1,
+                     seconds=1.0, history=[]))
+runs = pd.DataFrame(rows)
+"""
+
 SHORTCUTS = {
     "02-firearm-checks": [CHRONOS],
     "03-titanic": [('data = fetch_openml("titanic", version=1, as_frame=True).frame', STAND_IN_TITANIC)],
@@ -787,6 +826,28 @@ SHORTCUTS = {
             "words = rc.tesseract_conditions(images, CACHE)\ndonut = rc.donut_conditions(images, CACHE)",
             STAND_IN_RECEIPT_READERS,
         ),
+    ],
+    "33-distilling-a-language-model": [
+        (
+            'train = d.read_tokens(CACHE, "train", TEXT)',
+            STAND_IN_DISTILL_TOKENS + 'train = d.read_tokens(CACHE, "train", TEXT)',
+        ),
+        ('"valid", 20_000', '"valid", 1_000'),
+        ('"test", 64_000', '"test", 3_000'),
+        ("TEXT, SMALL, MEDIUM = 4_000_000, 250_000, 1_000_000", "TEXT, SMALL, MEDIUM = 8_000, 2_000, 4_000"),
+        ("STEPS, BATCH = 1500, 16", "STEPS, BATCH = 20, 4"),
+        (
+            'test_answers = d.ask_teacher("pythia-70m", test_windows, mapping, '
+            'CACHE / "teacher-pythia-70m-test-64000")\n'
+            'answers = d.ask_teacher("pythia-70m", d.windows_of(train[:MEDIUM]), mapping, '
+            'CACHE / "teacher-pythia-70m-train-1000000")',
+            STAND_IN_DISTILL_ANSWERS,
+        ),
+        (
+            'runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])',
+            STAND_IN_DISTILL_RUNS,
+        ),
+        ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
     ],
     "31-fairness-audit": [
         ('x, woman, y = fair.load("../data/acs", PLACE)', STAND_IN_FAIRNESS),

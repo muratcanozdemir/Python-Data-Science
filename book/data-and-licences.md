@@ -35,10 +35,11 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 30 | SciFact, the authors' own release with SUPPORT and CONTRADICT labels (S3 bucket of the Allen Institute for AI, pinned by checksum) | Claims CC-BY-4.0; abstracts ODC-By 1.0 | The BEIR copy used in chapter 15 has no verdict labels |
 | 31 | American Community Survey microdata, California 2018 (as chapter 21) | US government statistics | Only age, schooling, hours worked and sex are read |
 | 32 | CORD v2 validation and test receipts (a Hugging Face copy by Naver Clova, pinned by commit and checksum) | CC BY 4.0 | Tesseract (Apache-2.0) is a program, not a download: install it from your system packages |
+| 33 | WikiText-103 (a Hugging Face copy of Salesforce's release, pinned by commit) | CC BY-SA 3.0 and GFDL | Share-alike: the text is downloaded, never copied into the repository |
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py` and `receipts.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py` and `distill.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
@@ -53,5 +54,6 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 29 | Whisper-tiny | Apache-2.0 on its Hugging Face model card | OpenAI's own repository states the MIT licence for Whisper's code and weights; either is permissive |
 | 30 | nli-deberta-v3-xsmall reader | Apache-2.0 | Trained on SNLI and MultiNLI |
 | 30 | DeBERTa-v3-large-mnli-fever-anli-ling-wanli reader | MIT | Trained on MultiNLI, FEVER, ANLI, LingNLI and WANLI |
+| 33 | Pythia-70M (the teacher) | Apache-2.0 | Trained on the Pile, which includes Wikipedia: it may have read the articles it is scored on |
 
 The code is GPL-3.0-only, except where a chapter credits another author.
