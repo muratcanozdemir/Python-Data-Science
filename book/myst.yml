@@ -45,6 +45,7 @@ project:
         - file: chapters/29-speech-on-a-budget.ipynb
         - file: chapters/30-search-then-read.ipynb
         - file: chapters/31-fairness-audit.ipynb
+        - file: chapters/32-reading-receipts.ipynb
 site:
   template: book-theme
   options:
