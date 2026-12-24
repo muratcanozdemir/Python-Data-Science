@@ -34,10 +34,11 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 29 | Speech Commands v0.02 (as chapter 23) | CC BY 4.0 | |
 | 30 | SciFact, the authors' own release with SUPPORT and CONTRADICT labels (S3 bucket of the Allen Institute for AI, pinned by checksum) | Claims CC-BY-4.0; abstracts ODC-By 1.0 | The BEIR copy used in chapter 15 has no verdict labels |
 | 31 | American Community Survey microdata, California 2018 (as chapter 21) | US government statistics | Only age, schooling, hours worked and sex are read |
+| 32 | CORD v2 validation and test receipts (a Hugging Face copy by Naver Clova, pinned by commit and checksum) | CC BY 4.0 | Tesseract (Apache-2.0) is a program, not a download: install it from your system packages |
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py` and `rag.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py` and `receipts.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|

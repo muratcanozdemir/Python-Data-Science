@@ -136,6 +136,7 @@ book/data/outliers/
 book/data/links/
 book/data/asr/
 book/data/rag/
+book/data/receipts/
 
 # Model checkpoints from the long-memory runs; the JSON results are kept
 book/data/longctx/*.pt

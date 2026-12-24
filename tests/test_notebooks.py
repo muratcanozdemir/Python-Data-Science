@@ -353,6 +353,7 @@ def sandbox(tmp_path_factory):
             "links",
             "asr",
             "rag",
+            "receipts",
             "scifact",
             "skab",
             "tabular",
@@ -535,6 +536,51 @@ CHRONOS = ("from pyds.forecasting.foundation import chronos_quantiles", STAND_IN
 
 # What makes each chapter small enough to test: text in its code, and what goes there instead.
 # Every entry has to be found, so that a chapter cannot change and quietly start training or downloading in full.
+STAND_IN_RECEIPTS = """
+from PIL import Image
+import numpy as np
+
+
+def fake_receipts(count, start):
+    out = []
+    for i in range(count):
+        price = 10_000 + 1_000 * (start + i)
+        truth = {
+            "words": ["Rice", "Total", str(price)],
+            "total": f"{price}",
+            "subtotal": f"{price}" if i % 2 else None,
+            "tax": None,
+            "items": [("Rice", "1", f"{price}")],
+        }
+        out.append((Image.new("RGB", (60, 90), "white"), truth))
+    return out
+
+
+valid, test = fake_receipts(12, 0), fake_receipts(12, 50)
+
+
+def fake_words(truth):
+    rows = [f"Rice {truth['items'][0][2]}", f"Total {truth['total']}"]
+    return [[w, 10 + 40 * j, 20 * i, 30, 10] for i, row in enumerate(rows) for j, w in enumerate(row.split())]
+"""
+
+STAND_IN_RECEIPT_SETTINGS = """
+tried = {name: [fake_words(t) for _, t in valid] for name in SETTINGS}
+"""
+
+STAND_IN_RECEIPT_READERS = """
+words = {
+    c: {name: [fake_words(t) for _, t in test] for name in rc.READINGS} for c in rc.CONDITIONS
+}
+donut = {
+    c: (
+        [{"total": {"total_price": t["total"]}, "menu": [{"nm": "Rice", "price": t["items"][0][2]}]} for _, t in test],
+        [1.0] * len(test),
+    )
+    for c in rc.CONDITIONS
+}
+"""
+
 SHORTCUTS = {
     "02-firearm-checks": [CHRONOS],
     "03-titanic": [('data = fetch_openml("titanic", version=1, as_frame=True).frame', STAND_IN_TITANIC)],
@@ -730,6 +776,17 @@ SHORTCUTS = {
         ("STACK_EXAMPLES = 20_000", "STACK_EXAMPLES = 200"),
         ("walks_per_node=5, length=20", "walks_per_node=1, length=8"),
         ("AUTOENCODER_EPOCHS = 30", "AUTOENCODER_EPOCHS = 1"),
+    ],
+    "32-reading-receipts": [
+        ('valid, test = rc.load_cord(CACHE, "validation"), rc.load_cord(CACHE, "test")', STAND_IN_RECEIPTS),
+        (
+            'tried = rc.tesseract_conditions(pictures, VALID_CACHE, ("as given",), SETTINGS)["as given"]',
+            STAND_IN_RECEIPT_SETTINGS,
+        ),
+        (
+            "words = rc.tesseract_conditions(images, CACHE)\ndonut = rc.donut_conditions(images, CACHE)",
+            STAND_IN_RECEIPT_READERS,
+        ),
     ],
     "31-fairness-audit": [
         ('x, woman, y = fair.load("../data/acs", PLACE)', STAND_IN_FAIRNESS),
