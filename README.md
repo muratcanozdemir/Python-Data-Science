@@ -76,6 +76,7 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | 30 | SciFact release with verdict labels (3 MB); the two reader models (about 1.8 GB); results in `book/data/rag/` | about 2 hours |
 | 31 | American Community Survey, California 2018 (cached from chapter 21, 67 MB) | a few minutes |
 | 32 | CORD v2 validation and test receipts (470 MB); Donut weights (about 0.8 GB); results in `book/data/receipts/` | about 2 hours (Donut on 4 conditions); needs the `tesseract` program |
+| 33 | WikiText-103 training shard (157 MB) and Pythia-70M weights (about 0.3 GB), both pinned by commit; the teacher's answers and every run in `book/data/distill/` | about 2.5 hours for the teacher's answers, then 20 to 25 minutes per student run (13 runs) |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 

@@ -46,6 +46,7 @@ project:
         - file: chapters/30-search-then-read.ipynb
         - file: chapters/31-fairness-audit.ipynb
         - file: chapters/32-reading-receipts.ipynb
+        - file: chapters/33-distilling-a-language-model.ipynb
 site:
   template: book-theme
   options:
