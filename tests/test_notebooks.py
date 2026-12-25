@@ -347,6 +347,7 @@ def sandbox(tmp_path_factory):
             "distill",
             "genome",
             "molecules",
+            "symbolic",
             "speech",
             "openml",
             "pavia",
@@ -717,6 +718,24 @@ runs = pd.DataFrame(rows)
 MOLECULES_DATA = "data = {task: m.load_task(task) for task in m.TASKS}"
 MOLECULES_RUNS = 'runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])'
 
+# Stands in for the 1,560 finished runs of chapter 36 (PySR needs Julia, which the tests do not).
+STAND_IN_SYMBOLIC_RUNS = """
+rows = []
+for law in s.LAWS:
+    for method in s.METHODS:
+        for n in (100, 300, 1000):
+            for noise in (0.0, 0.01, 0.1):
+                for seed in range(2):
+                    for iterations in (40, 10, 160, 640) if method == "symbolic" else (40,):
+                        if iterations != 40 and (n != 300 or noise != 0.0):
+                            continue
+                        rows.append(dict(law=law, method=method, n=n, noise=noise, seed=seed, iterations=iterations,
+                                         inside=0.01, beyond=0.5 if method != "symbolic" else 0.0, seconds=1.0,
+                                         model="x0 (size 1)", finite_beyond=True))
+runs = pd.DataFrame(rows)
+"""
+SYMBOLIC_RUNS = 'runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])'
+
 GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(CACHE, task, "test")) for task in TASKS}'
 
 SHORTCUTS = {
@@ -947,6 +966,9 @@ SHORTCUTS = {
             STAND_IN_DISTILL_RUNS,
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
+    ],
+    "36-symbolic": [
+        (SYMBOLIC_RUNS, STAND_IN_SYMBOLIC_RUNS),
     ],
     "35-molecules": [
         (MOLECULES_DATA, STAND_IN_MOLECULES_DATA + MOLECULES_DATA),
