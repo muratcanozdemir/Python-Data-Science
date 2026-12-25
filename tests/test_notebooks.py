@@ -346,6 +346,7 @@ def sandbox(tmp_path_factory):
             "m5",
             "distill",
             "genome",
+            "molecules",
             "speech",
             "openml",
             "pavia",
@@ -666,6 +667,56 @@ for method, rates in (("conv", (7e-4, 0.018, 0.054)), ("hyena", (1e-4, 3e-4, 1e-
 runs = pd.DataFrame(rows)
 """
 
+# Stands in for the TDC molecules, MoLFormer and the finished runs of chapter 35.
+STAND_IN_MOLECULES_DATA = """
+import numpy as np
+RINGS = ["c1ccccc1", "C1CCCCC1", "c1ccncc1", "C1CCOC1", "c1ccsc1"]
+GROUPS = ["", "C", "O", "N", "CC", "OC", "C(=O)O", "Cl"]
+fake_smiles = [ring + group for ring in RINGS for group in GROUPS]
+def fake_task(name):
+    y = np.array([sum(s.lower().count(c) for c in "nos") for s in fake_smiles], np.float64)
+    if m.TASKS[name] == "classification":
+        y = (y > 1).astype(np.float64)
+    return (fake_smiles[:30], y[:30]), (fake_smiles[30:], y[30:])
+m.load_task = fake_task
+"""
+
+STAND_IN_MOLECULES_MODEL = """
+from types import SimpleNamespace
+from torch import nn
+class FakeModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.config = SimpleNamespace(hidden_size=8)
+        self.embed = nn.Embedding(8, 8)
+fake_model = FakeModel()
+m.load_molformer = lambda: (None, fake_model)
+tokeniser, molformer = m.load_molformer()
+"""
+
+STAND_IN_MOLECULES_RUNS = """
+rows = []
+methods = ("mean", "fingerprints", "descriptors", "graph", "molformer-frozen", "molformer-tuned")
+for task, kind in m.TASKS.items():
+    for method in methods:
+        if method == "molformer-tuned" and task not in ("caco2_wang", "herg", "bbb_martins"):
+            continue
+        for seed in range(3):
+            rate = {"graph": 1e-3, "molformer-tuned": 1e-4}.get(method, 0.0)
+            rows.append(dict(task=task, kind=kind, method=method, seed=seed, rate=rate, epochs=0,
+                             test=0.5 + 0.01 * seed, valid=0.5, weights=1000 if rate else None, seconds=60.0))
+for rate, value in ((3e-4, 0.58), (1e-3, 0.55), (3e-3, 0.56)):
+    rows.append(dict(task="lipophilicity_astrazeneca", kind="regression", method="graph", seed=0, rate=rate, epochs=40,
+                     test=0.5, valid=value, weights=1000, seconds=60.0))
+for rate, value in ((3e-5, 0.85), (1e-4, 0.9), (3e-4, 0.64)):
+    rows.append(dict(task="bbb_martins", kind="classification", method="molformer-tuned", seed=0, rate=rate, epochs=4,
+                     test=0.5, valid=value, weights=1000, seconds=60.0))
+runs = pd.DataFrame(rows)
+"""
+
+MOLECULES_DATA = "data = {task: m.load_task(task) for task in m.TASKS}"
+MOLECULES_RUNS = 'runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])'
+
 GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(CACHE, task, "test")) for task in TASKS}'
 
 SHORTCUTS = {
@@ -896,6 +947,11 @@ SHORTCUTS = {
             STAND_IN_DISTILL_RUNS,
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
+    ],
+    "35-molecules": [
+        (MOLECULES_DATA, STAND_IN_MOLECULES_DATA + MOLECULES_DATA),
+        ("tokeniser, molformer = m.load_molformer()", STAND_IN_MOLECULES_MODEL),
+        (MOLECULES_RUNS, STAND_IN_MOLECULES_RUNS),
     ],
     "34-reading-dna": [
         (GENOME_LOAD, STAND_IN_GENOME_DATA + GENOME_LOAD),
