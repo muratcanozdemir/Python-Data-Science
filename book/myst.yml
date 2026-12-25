@@ -50,6 +50,7 @@ project:
         - file: chapters/34-reading-dna.ipynb
         - file: chapters/35-molecules.ipynb
         - file: chapters/36-symbolic.ipynb
+        - file: chapters/37-compression.ipynb
 site:
   template: book-theme
   options:

@@ -145,3 +145,4 @@ book/data/molecules/
 book/data/longctx/*.pt
 book/data/longctx-sweep/*.pt
 book/data/symbolic/
+book/data/squeeze/
