@@ -354,6 +354,7 @@ def sandbox(tmp_path_factory):
             "prognosis",
             "changepoint",
             "medimg",
+            "coldstart",
             "speech",
             "openml",
             "pavia",
@@ -869,6 +870,47 @@ for name in m.DATASETS:
 runs = pd.DataFrame(rows)
 """
 
+STAND_IN_COLDSTART = """
+import numpy as np
+
+rng = np.random.default_rng(0)
+methods = [
+    "random scores",
+    "each film's final average (an oracle)",
+    "its ratings so far, alone",
+    "genres and year",
+    "text",
+    "text, genres and year",
+]
+ks = (0, 1, 2, 3, 5, 7, 10, 15, 20, 30)
+test = {
+    name: {
+        str(k): {"pair_accuracy": rng.uniform(0.5, 0.75), "rmse": rng.uniform(0.75, 0.95), "films": 5, "ratings": 100}
+        for k in ks
+    }
+    for name in methods
+}
+interval = [0.5, 0.6]
+results = {
+    "facts": {
+        "ratings": 1000, "ratings before the cut": 900, "ratings after the cut": 100, "users with a vector": 50,
+        "films the ratings learn from": 40, "films held out for tuning": 5, "films first rated after the cut": 8,
+        "cold films scored": 5, "ratings scored": 100, "median ratings of a scored film": 70,
+        "share of scored ratings that are liked": 0.4,
+    },
+    "tuning": {
+        "alpha": {name: {"chosen": 1, "scores": {"1": 0.6}} for name in methods[3:]},
+        "strength": {name: {"chosen": 1, "scores": {"1": 0.6}} for name in ["ratings only", *methods[3:]]},
+    },
+    "test": test,
+    "intervals": {name: {str(k): interval for k in (0, 3, 10, 30)} for name in methods},
+    "differences": {
+        label: {str(k): [-0.01, 0.02] for k in (0, 3, 10, 30)}
+        for label in ("text, genres and year minus ratings alone", "text minus genres and year")
+    },
+}
+"""
+
 MEDICAL_RUNS = 'runs = pd.DataFrame([json.loads(f.read_text()) for f in sorted(Path(FOLDER, "runs").glob("*.json"))])'
 GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(CACHE, task, "test")) for task in TASKS}'
 
@@ -1101,6 +1143,7 @@ SHORTCUTS = {
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
     ],
+    "41-coldstart": [("results = c.run(FOLDER, print)", STAND_IN_COLDSTART)],
     "40-medical": [
         ("data = {name: m.prepare(FOLDER, name) for name in m.DATASETS}", STAND_IN_MEDICAL_DATA),
         (MEDICAL_RUNS, STAND_IN_MEDICAL_RUNS),

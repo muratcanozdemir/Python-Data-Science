@@ -84,6 +84,7 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | 38 | SUPPORT2 from the UCI repository (downloaded, never copied); results in `book/data/prognosis/` | about 50 minutes on two cores (90 fits; the neural network's search is most of it) |
 | 39 | the Turing Change Point Dataset (31 series, downloaded at a pinned commit); results and five trained networks in `book/data/changepoint/` | about 1 hour on two cores (five networks of 10 minutes each, the grids of four detectors) |
 | 40 | five MedMNIST+ tasks at 224 pixels (about 2.7 GB downloaded from Zenodo, then deleted once the images are encoded); DINOv2-small; results in `book/data/medimg/` | about 3 hours on two cores (50 minutes to encode 12,806 images, 115 networks of 1 to 2 minutes on one core each) |
+| 41 | MovieLens 25M (262 MB downloaded from GroupLens, then deleted once its ratings are cached as a 500 MB array); MiniLM encoder weights (as chapters 13 and 15); factors, text vectors and results in `book/data/coldstart/` | about 20 minutes on two cores (4 minutes for the factorisation, 8 for the film texts, 4 for the scoring and the bootstrap) |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 

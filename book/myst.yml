@@ -54,6 +54,7 @@ project:
         - file: chapters/38-prognosis.ipynb
         - file: chapters/39-changepoint.ipynb
         - file: chapters/40-medical.ipynb
+        - file: chapters/41-coldstart.ipynb
 site:
   template: book-theme
   options:
