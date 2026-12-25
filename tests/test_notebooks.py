@@ -352,6 +352,7 @@ def sandbox(tmp_path_factory):
             "symbolic",
             "squeeze",
             "prognosis",
+            "changepoint",
             "speech",
             "openml",
             "pavia",
@@ -815,6 +816,31 @@ PROGNOSIS_RUNS = (
     'runs = pd.DataFrame([json.loads(f.read_text()) for f in sorted(Path("../data/prognosis/runs").glob("*.json"))])'
 )
 
+STAND_IN_CHANGEPOINT_DATA = """
+rng = np.random.default_rng(0)
+data = {}
+shown = ["nile", "quality_control_3", "usd_isk", "well_log", "brent_spot", "businv", "co2_canada", "construction"]
+for name in [*shown, "bank"]:
+    level = np.where(np.arange(120) >= 60, 3.0, 0.0)
+    data[name] = {
+        "y": level + rng.standard_normal(120),
+        "marks": {str(k): ([60 + k] if k % 2 == 0 and name != "bank" else []) for k in range(5)},
+    }
+"""
+STAND_IN_CHANGEPOINT_RESULTS = """
+rng = np.random.default_rng(1)
+size = {method: len(cp.GRIDS[method]) for method in cp.GRIDS}
+results = {"synthetic": {}, "tcpd": {}, "stress": {}, "nets": [cp.Detector().eval(), cp.Detector().eval()]}
+for which, count in (("synthetic", 5), ("tcpd", len(series))):
+    for method in cp.GRIDS:
+        draw = lambda m=method, n=count: rng.uniform(0, 1, (size[m], n, 2))
+        results[which][method] = [draw(), draw()] if method == "network" else draw()
+deltas = ["0.5", "1", "1.5", "2", "3", "4", "6"]
+one = {"kind": {"mean": 0.8, "variance": 0.6, "slope": 0.4}, "quiet": 0.1, "shift": {d: 0.9 for d in deltas}}
+for method in cp.GRIDS:
+    results["stress"][method] = [one, one] if method == "network" else one
+"""
+
 GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(CACHE, task, "test")) for task in TASKS}'
 
 SHORTCUTS = {
@@ -1045,6 +1071,10 @@ SHORTCUTS = {
             STAND_IN_DISTILL_RUNS,
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
+    ],
+    "39-changepoint": [
+        ("data = cp.load_tcpd(FOLDER)", STAND_IN_CHANGEPOINT_DATA),
+        ("results = cp.load_results(FOLDER)", STAND_IN_CHANGEPOINT_RESULTS),
     ],
     "38-prognosis": [
         ('frame = p.load_support2("../data/prognosis")', STAND_IN_PROGNOSIS_DATA),
