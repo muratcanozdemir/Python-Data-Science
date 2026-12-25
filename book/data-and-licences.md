@@ -39,10 +39,11 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 34 | Genomic Benchmarks, curated copy (Hugging Face, pinned by commit): human non-TATA promoters and human enhancers (Cohn) | CC BY 4.0 | The sequences are from the human genome; the benchmark's code is Apache-2.0 |
 | 35 | TDC ADMET benchmark group: Caco-2, lipophilicity, aqueous solubility, blood-brain barrier, hERG, Ames (a Hugging Face copy marked MIT, pinned by commit) | MIT on the copy; each task keeps its source's terms | The copy is not TDC's own distribution; two test molecules of the solubility task that RDKit cannot read are dropped |
 | 36 | Eight formulas (kinetic energy, gravity, pendulum, relativistic mass, Boltzmann factor, reduced mass, Kepler, oscillator) sampled by the chapter | Generated here; the formulas are textbook physics | No download. The selection follows the Feynman Symbolic Regression Database (Udrescu and Tegmark, 2020) but not its files |
+| 38 | SUPPORT2, 9,105 hospitalised adults (UCI repository, pinned by checksum; the study's own data are at hbiostat.org/data) | None stated: the UCI page says "see linked dataset" | Downloaded, never copied. Patient-level data, de-identified by the study. Only the day-3 measurements are used; the survival estimates in the file are used as rivals, not as inputs |
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py`, `molecules.py`, `symbolic.py` and `squeeze.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py`, `molecules.py`, `symbolic.py`, `squeeze.py` and `prognosis.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
@@ -62,5 +63,6 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 35 | MoLFormer-XL-both-10pct | Apache-2.0 | Its modelling code ships with the weights (`trust_remote_code`): read at the pinned commit, it imports only PyTorch and transformers |
 | 36 | PySR 2.7.3 (Apache-2.0), with SymbolicRegression.jl and Julia 1.10 or later | Apache-2.0 (PySR and SymbolicRegression.jl), MIT (Julia) | The Python packages come from PyPI and pass through `gated`; Julia and its packages are downloaded on first use by `juliapkg` and are not scanned by it. Only the 1,560 runs need them, and the notebook reads their cached results |
 | 37 | zstandard 0.26.0 (Python bindings to zstd) | BSD-3-Clause | Passes through `gated`; gzip, bzip2 and xz are in the Python standard library |
+| 38 | No library beyond PyTorch and scikit-learn: the survival scores are written in `prognosis.py` | | Checked once, outside the project, against scikit-survival 0.28.0 (GPL-3.0-or-later): it is not a dependency of this repository, so its licence does not apply to it |
 
 The code is GPL-3.0-only, except where a chapter credits another author.
