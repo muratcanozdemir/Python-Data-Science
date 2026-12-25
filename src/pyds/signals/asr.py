@@ -1,6 +1,6 @@
 """Speech recognition on a budget: a small network trained on a few labelled clips, against a model that never saw them.
 
-The task is chapter 23's: a one-second clip of someone saying a word, to be named as one of ten command words,
+The task is chapter 24's: a one-second clip of someone saying a word, to be named as one of ten command words,
 any other word, or silence (Speech Commands v0.02, Warden 2018, CC BY 4.0). The trained side is that chapter's
 cepstral summary with logistic regression, and its small convolutional network on log mel spectrograms, given more or
 fewer labelled clips.

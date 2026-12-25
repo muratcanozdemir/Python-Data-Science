@@ -1,8 +1,8 @@
 """From ranked abstracts to an answer: does the evidence support a claim, contradict it, or say nothing?
 
-Chapter 15 finds the abstracts that bear on a scientific claim. Here a small reader looks at the best of them and gives
+Chapter 27 finds the abstracts that bear on a scientific claim. Here a small reader looks at the best of them and gives
 a verdict, which is the task SciFact (Wadden and others, 2020; claims CC-BY-4.0, abstracts ODC-By 1.0) was built for.
-The labelled claims come from the authors' own release, as the BEIR copy of chapter 15 keeps only which abstracts bear
+The labelled claims come from the authors' own release, as the BEIR copy of chapter 27 keeps only which abstracts bear
 on a claim and not whether each supports it. The readers are natural-language-inference models, which are given a
 premise and a claim and give the chances that the premise entails the claim, is neutral to it, or contradicts it:
 cross-encoder/nli-deberta-v3-xsmall (Apache-2.0) and MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli (MIT; He

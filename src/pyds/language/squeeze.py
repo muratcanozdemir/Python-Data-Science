@@ -1,9 +1,9 @@
-"""Compression is prediction: gzip, bzip2, xz and zstd against the networks of chapter 19 used as a model for a coder.
+"""Compression is prediction: gzip, bzip2, xz and zstd against the networks of chapter 31 used as a model for a coder.
 
 A model that gives the probability of the next byte can compress: an arithmetic coder turns a byte of probability ``p``
-into ``-log2(p)`` bits. So the bits per byte a language model scores (chapter 19) are a file size, and the question is
+into ``-log2(p)`` bits. So the bits per byte a language model scores (chapter 31) are a file size, and the question is
 what that size is worth next to a general-purpose compressor, once the model has to be shipped as well. The text is
-enwik8 (the first 100 million bytes of English Wikipedia, as in chapters 19 and 20); the LSTMs and Transformers are the
+enwik8 (the first 100 million bytes of English Wikipedia, as in chapters 31 and 32); the LSTMs and Transformers are the
 ones trained there. Related: Delétang and others, "Language Modeling Is Compression", 2023.
 """
 
@@ -96,7 +96,7 @@ def byte_costs(model, data, batch=64, report=None):
 def count_costs(train, test, order=5, smoothing=0.05):
     """Bits to code each byte of `test` from counts in `train`: how often it followed the `order - 1` bytes before it.
 
-    It backs off through shorter contexts (the counting model of chapter 19), now scored on every byte.
+    It backs off through shorter contexts (the counting model of chapter 31), now scored on every byte.
     """
     train, test = np.asarray(train, dtype=np.int64), np.asarray(test, dtype=np.int64)
     padded = np.concatenate([np.zeros(order - 1, dtype=np.int64), test])

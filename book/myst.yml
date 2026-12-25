@@ -9,52 +9,60 @@ project:
     - file: intro.md
     - file: ledger.md
     - file: data-and-licences.md
-    - title: Exploring data
+    - title: Tables and prediction
       children:
         - file: chapters/02-firearm-checks.ipynb
-    - title: Classic machine learning
-      children:
         - file: chapters/03-titanic.ipynb
-        - file: chapters/04-movie-recommendations.ipynb
-        - file: chapters/05-association-rules.ipynb
-        - file: chapters/06-dbscan.ipynb
-        - file: chapters/14-uplift.ipynb
-        - file: chapters/16-survival.ipynb
-        - file: chapters/18-tabular.ipynb
-        - file: chapters/21-trust-under-shift.ipynb
-    - title: Deep learning
+        - file: chapters/04-tabular.ipynb
+        - file: chapters/05-survival.ipynb
+        - file: chapters/06-prognosis.ipynb
+        - file: chapters/07-uplift.ipynb
+        - file: chapters/08-trust-under-shift.ipynb
+        - file: chapters/09-fairness-audit.ipynb
+    - title: Structure without labels
       children:
-        - file: chapters/07-bitcoin.ipynb
-        - file: chapters/08-mnist-vae.ipynb
-        - file: chapters/09-anomaly-detection.ipynb
-        - file: chapters/10-fault-diagnosis-cnn.ipynb
-        - file: chapters/11-text-generation-lstm.ipynb
-        - file: chapters/12-few-labels.ipynb
-        - file: chapters/13-intents.ipynb
-        - file: chapters/15-search.ipynb
-        - file: chapters/17-citations.ipynb
-        - file: chapters/19-lstm-vs-transformer.ipynb
-        - file: chapters/20-long-memory.ipynb
-        - file: chapters/22-forecaster-on-a-budget.ipynb
-        - file: chapters/23-find-the-same-sound.ipynb
-        - file: chapters/24-hyperspectral-pavia.ipynb
-        - file: chapters/25-what-goes-with-what.ipynb
-        - file: chapters/26-finding-groups.ipynb
-        - file: chapters/27-odd-row-out.ipynb
-        - file: chapters/28-link-prediction.ipynb
-        - file: chapters/29-speech-on-a-budget.ipynb
-        - file: chapters/30-search-then-read.ipynb
-        - file: chapters/31-fairness-audit.ipynb
-        - file: chapters/32-reading-receipts.ipynb
+        - file: chapters/10-association-rules.ipynb
+        - file: chapters/11-what-goes-with-what.ipynb
+        - file: chapters/12-dbscan.ipynb
+        - file: chapters/13-finding-groups.ipynb
+        - file: chapters/14-anomaly-detection.ipynb
+        - file: chapters/15-odd-row-out.ipynb
+    - title: Recommending and ranking
+      children:
+        - file: chapters/16-movie-recommendations.ipynb
+        - file: chapters/17-coldstart.ipynb
+        - file: chapters/18-citations.ipynb
+        - file: chapters/19-link-prediction.ipynb
+    - title: Time and signals
+      children:
+        - file: chapters/20-bitcoin.ipynb
+        - file: chapters/21-forecaster-on-a-budget.ipynb
+        - file: chapters/22-changepoint.ipynb
+        - file: chapters/23-fault-diagnosis-cnn.ipynb
+        - file: chapters/24-find-the-same-sound.ipynb
+        - file: chapters/25-speech-on-a-budget.ipynb
+    - title: Text and language models
+      children:
+        - file: chapters/26-intents.ipynb
+        - file: chapters/27-search.ipynb
+        - file: chapters/28-search-then-read.ipynb
+        - file: chapters/29-reading-receipts.ipynb
+        - file: chapters/30-text-generation-lstm.ipynb
+        - file: chapters/31-lstm-vs-transformer.ipynb
+        - file: chapters/32-long-memory.ipynb
         - file: chapters/33-distilling-a-language-model.ipynb
-        - file: chapters/34-reading-dna.ipynb
-        - file: chapters/35-molecules.ipynb
-        - file: chapters/36-symbolic.ipynb
-        - file: chapters/37-compression.ipynb
-        - file: chapters/38-prognosis.ipynb
-        - file: chapters/39-changepoint.ipynb
-        - file: chapters/40-medical.ipynb
-        - file: chapters/41-coldstart.ipynb
+        - file: chapters/34-compression.ipynb
+    - title: Images and few labels
+      children:
+        - file: chapters/35-mnist-vae.ipynb
+        - file: chapters/36-few-labels.ipynb
+        - file: chapters/37-hyperspectral-pavia.ipynb
+        - file: chapters/38-medical.ipynb
+    - title: Science, checked against facts
+      children:
+        - file: chapters/39-reading-dna.ipynb
+        - file: chapters/40-molecules.ipynb
+        - file: chapters/41-symbolic.ipynb
 site:
   template: book-theme
   options:
