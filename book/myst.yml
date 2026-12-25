@@ -53,6 +53,7 @@ project:
         - file: chapters/37-compression.ipynb
         - file: chapters/38-prognosis.ipynb
         - file: chapters/39-changepoint.ipynb
+        - file: chapters/40-medical.ipynb
 site:
   template: book-theme
   options:

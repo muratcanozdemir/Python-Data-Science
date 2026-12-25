@@ -83,6 +83,7 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | 37 | enwik8 (the download of chapters 19 and 20); the networks trained in chapter 19; results in `book/data/squeeze/` | about 70 minutes on two cores (six networks scored on 5 MB, plus the coder) |
 | 38 | SUPPORT2 from the UCI repository (downloaded, never copied); results in `book/data/prognosis/` | about 50 minutes on two cores (90 fits; the neural network's search is most of it) |
 | 39 | the Turing Change Point Dataset (31 series, downloaded at a pinned commit); results and five trained networks in `book/data/changepoint/` | about 1 hour on two cores (five networks of 10 minutes each, the grids of four detectors) |
+| 40 | five MedMNIST+ tasks at 224 pixels (about 2.7 GB downloaded from Zenodo, then deleted once the images are encoded); DINOv2-small; results in `book/data/medimg/` | about 3 hours on two cores (50 minutes to encode 12,806 images, 115 networks of 1 to 2 minutes on one core each) |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 
