@@ -16,7 +16,7 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 8 | MNIST (through Keras) | None stated here | |
 | 9 | SKAB pump recordings | GPL-3.0 | Copyleft |
 | 10 | Case Western Reserve bearing recordings | None stated here | |
-| 11, 19, 20 | Shakespeare (TensorFlow's copy); enwik8, the first 100 million bytes of English Wikipedia | Public domain; GFDL | enwik8 is share-alike |
+| 11, 19, 20, 37 | Shakespeare (TensorFlow's copy); enwik8, the first 100 million bytes of English Wikipedia | Public domain; GFDL | enwik8 is share-alike |
 | 12, 26 | EuroSAT images | MIT | |
 | 13 | Banking77 | CC BY 4.0 | |
 | 14 | MineThatData e-mail test | None stated by the author | Downloaded, never copied |
@@ -42,7 +42,7 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py`, `molecules.py` and `symbolic.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py`, `molecules.py`, `symbolic.py` and `squeeze.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
@@ -61,5 +61,6 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 34 | HyenaDNA tiny (1k sequence length) | BSD-3-Clause | Its modelling code ships with the weights (`trust_remote_code`): read at the pinned commit, it imports only PyTorch and transformers |
 | 35 | MoLFormer-XL-both-10pct | Apache-2.0 | Its modelling code ships with the weights (`trust_remote_code`): read at the pinned commit, it imports only PyTorch and transformers |
 | 36 | PySR 2.7.3 (Apache-2.0), with SymbolicRegression.jl and Julia 1.10 or later | Apache-2.0 (PySR and SymbolicRegression.jl), MIT (Julia) | The Python packages come from PyPI and pass through `gated`; Julia and its packages are downloaded on first use by `juliapkg` and are not scanned by it. Only the 1,560 runs need them, and the notebook reads their cached results |
+| 37 | zstandard 0.26.0 (Python bindings to zstd) | BSD-3-Clause | Passes through `gated`; gzip, bzip2 and xz are in the Python standard library |
 
 The code is GPL-3.0-only, except where a chapter credits another author.

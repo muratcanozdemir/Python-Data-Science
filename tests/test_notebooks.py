@@ -1,10 +1,12 @@
 """The chapters themselves: committed outputs are sound, and offline ones still run."""
 
 import hashlib
+import json
 import shutil
 import zipfile
 
 import nbformat
+import numpy as np
 import pytest
 from nbclient import NotebookClient
 
@@ -348,6 +350,7 @@ def sandbox(tmp_path_factory):
             "genome",
             "molecules",
             "symbolic",
+            "squeeze",
             "speech",
             "openml",
             "pavia",
@@ -372,6 +375,46 @@ def sandbox(tmp_path_factory):
     # And for the Wikipedia download.
     with zipfile.ZipFile(book / "data/enwik8.zip", "w") as archive:
         archive.writestr("enwik8", "the quick brown fox jumps over the lazy dog. " * 500)
+    # And for the finished results of chapter 37 (scoring the networks and the coder are far too slow for a test).
+    squeeze = book / "data/squeeze"
+    squeeze.mkdir()
+    length = 12_500
+    rng = np.random.default_rng(0)
+    sizes = (1_000, 5_000, 12_000)
+    names = ("gzip -9", "bzip2 -9", "xz -9e", "zstd -22", "zstd -22 + 110 KB dictionary", "zstd -22 + 1 MB dictionary")
+    rows = [{"n": n, "name": name, "bytes": int(n * (2 + k / 4) / 8)} for n in sizes for k, name in enumerate(names)]
+    prior = [
+        {"n": n, "name": f"{name} after the 16 MB", "bytes": int(n / 4)}
+        for n in sizes
+        for name in ("xz -9e", "zstd -22")
+    ]
+    (squeeze / "classical.json").write_text(json.dumps({"rows": rows}))
+    (squeeze / "prior.json").write_text(json.dumps({"rows": prior}))
+    nets = (
+        ("LSTM", 250_000, 260_096),
+        ("Transformer", 250_000, 232_064),
+        ("LSTM", 1_000_000, 983_936),
+        ("Transformer", 1_000_000, 962_864),
+        ("LSTM", 4_000_000, 3_940_096),
+        ("Transformer", 4_000_000, 3_917_456),
+    )
+    for k, (kind, size, weights) in enumerate(nets):
+        meta = {"kind": kind, "size": size, "weights": weights, "score_seconds": 60.0 + k, "train_seconds": 100.0}
+        (squeeze / f"meta-{kind}-{size}.json").write_text(json.dumps(meta))
+        np.save(squeeze / f"costs-{kind}-{size}.npy", rng.uniform(1, 3, length).astype(np.float32))
+    for kind in ("LSTM", "Transformer"):
+        for bits in (16, 8):
+            np.save(squeeze / f"costs-{kind}-1000000-q{bits}.npy", rng.uniform(1, 3, length).astype(np.float32))
+    np.save(squeeze / "costs-counts5.npy", rng.uniform(1, 3, length).astype(np.float32))
+    coder = {
+        "n": 50_000,
+        "coded": 12_215,
+        "ideal_bytes": 12_214.4,
+        "exact": True,
+        "encode_seconds": 27.0,
+        "decode_seconds": 27.0,
+    }
+    (squeeze / "coder.json").write_text(json.dumps(coder))
     return book
 
 
@@ -966,6 +1009,13 @@ SHORTCUTS = {
             STAND_IN_DISTILL_RUNS,
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
+    ],
+    "37-compression": [
+        ("SIZES = (100_000, 1_000_000, 5_000_000)", "SIZES = (1_000, 5_000, 12_000)"),
+        ("TEST_START = charlm.VALID_END", "TEST_START = 10_000"),
+        ("SPEED_BYTES = 1_000_000", "SPEED_BYTES = 2_000"),
+        ("SHOW_FROM = 1_000_000", "SHOW_FROM = 1_000"),
+        ("7e90822eb8b1ee6fc904ec855a5ffdeb", "ENWIK_MD5"),
     ],
     "36-symbolic": [
         (SYMBOLIC_RUNS, STAND_IN_SYMBOLIC_RUNS),
