@@ -345,6 +345,7 @@ def sandbox(tmp_path_factory):
             "acs",
             "m5",
             "distill",
+            "genome",
             "speech",
             "openml",
             "pavia",
@@ -620,6 +621,53 @@ for rate in (5e-4, 1.5e-3, 4.5e-3):
 runs = pd.DataFrame(rows)
 """
 
+# Stands in for Genomic Benchmarks, HyenaDNA and the finished runs of chapter 34.
+STAND_IN_GENOME_DATA = """
+import numpy as np
+def fake_task(folder, name, split):
+    rng = np.random.default_rng(len(name) + (split == "test"))
+    codes = rng.integers(0, 4, (120, 60)).astype(np.uint8)
+    labels = (np.arange(120) % 2).astype(np.int64)
+    codes[labels == 1, 10:16] = [0, 1, 2, 3, 0, 1]
+    return codes, labels
+g.load_task = fake_task
+"""
+
+STAND_IN_GENOME_MODEL = """
+from types import SimpleNamespace
+from torch import nn
+class FakeBackbone(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        self.config = config
+        self.embed = nn.Embedding(12, config.d_model)
+    def forward(self, ids):
+        return (self.embed(ids),)
+g.load_hyena = lambda name="tiny": FakeBackbone(SimpleNamespace(d_model=8))
+hyena = g.load_hyena("tiny")
+"""
+
+STAND_IN_GENOME_RUNS = """
+rows = []
+for task, full in (("human_nontata_promoters", 27097), ("human_enhancers_cohn", 20843)):
+    for method in ("words", "conv", "frozen", "hyena", "hyena-random"):
+        for n in (500, 2000, 8000, full):
+            if n == full and method == "hyena-random":
+                continue
+            for seed in (0, 1, 2):
+                rate = {"conv": 0.018, "hyena": 3e-4, "hyena-random": 3e-4}.get(method, 0.0)
+                rows.append(dict(task=task, method=method, n=n, seed=seed, rate=rate, epochs=4, accuracy=0.7,
+                                 auroc=0.7 + 0.01 * seed, valid_auroc=0.7, weights=1000, seconds=60.0))
+for method, rates in (("conv", (7e-4, 0.018, 0.054)), ("hyena", (1e-4, 3e-4, 1e-3))):
+    for rate in rates:
+        rows.append(dict(task="human_nontata_promoters", method=method, n=2000, seed=0, rate=rate, epochs=6,
+                         accuracy=0.7, auroc=0.7, valid_auroc=0.9 if rate in (0.018, 3e-4) else 0.8, weights=1000,
+                         seconds=60.0))
+runs = pd.DataFrame(rows)
+"""
+
+GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(CACHE, task, "test")) for task in TASKS}'
+
 SHORTCUTS = {
     "02-firearm-checks": [CHRONOS],
     "03-titanic": [('data = fetch_openml("titanic", version=1, as_frame=True).frame', STAND_IN_TITANIC)],
@@ -848,6 +896,11 @@ SHORTCUTS = {
             STAND_IN_DISTILL_RUNS,
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
+    ],
+    "34-reading-dna": [
+        (GENOME_LOAD, STAND_IN_GENOME_DATA + GENOME_LOAD),
+        ('hyena = g.load_hyena("tiny")', STAND_IN_GENOME_MODEL),
+        ('runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])', STAND_IN_GENOME_RUNS),
     ],
     "31-fairness-audit": [
         ('x, woman, y = fair.load("../data/acs", PLACE)', STAND_IN_FAIRNESS),

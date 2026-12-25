@@ -47,6 +47,7 @@ project:
         - file: chapters/31-fairness-audit.ipynb
         - file: chapters/32-reading-receipts.ipynb
         - file: chapters/33-distilling-a-language-model.ipynb
+        - file: chapters/34-reading-dna.ipynb
 site:
   template: book-theme
   options:
