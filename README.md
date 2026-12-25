@@ -78,6 +78,7 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | 32 | CORD v2 validation and test receipts (470 MB); Donut weights (about 0.8 GB); results in `book/data/receipts/` | about 2 hours (Donut on 4 conditions); needs the `tesseract` program |
 | 33 | WikiText-103 training shard (157 MB) and Pythia-70M weights (about 0.3 GB), both pinned by commit; the teacher's answers and every run in `book/data/distill/` | about 2.5 hours for the teacher's answers, then 20 to 25 minutes per student run (13 runs) |
 | 34 | Genomic Benchmarks, curated copy: promoters and enhancers (about 25 MB); HyenaDNA tiny weights (2 MB); results in `book/data/genome/` | about 5 hours (130 runs, most under 20 minutes) |
+| 35 | TDC ADMET group, six tasks (a Hugging Face copy, 18 MB); MoLFormer-XL weights (190 MB); embeddings and results in `book/data/molecules/` | about 5 hours (170 runs; 9 fine-tuning runs of 9 to 40 minutes each) |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 
