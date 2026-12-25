@@ -351,6 +351,7 @@ def sandbox(tmp_path_factory):
             "molecules",
             "symbolic",
             "squeeze",
+            "prognosis",
             "speech",
             "openml",
             "pavia",
@@ -779,6 +780,41 @@ runs = pd.DataFrame(rows)
 """
 SYMBOLIC_RUNS = 'runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])'
 
+STAND_IN_PROGNOSIS_DATA = """
+rng = np.random.default_rng(0)
+count = 400
+risk = rng.normal(size=count)
+frame = pd.DataFrame(
+    {
+        "time": np.minimum(rng.exponential(300 * np.exp(-risk)), 900.0) + 1,
+        "death": (rng.random(count) < 0.7).astype(int),
+        "dzgroup": rng.choice(["CHF", "COPD", "Coma"], count),
+        "aps": 30 + 12 * risk + rng.uniform(0, 40, count),
+        "sps": 20 + 5 * risk + rng.uniform(0, 20, count),
+        "surv6m": 1 / (1 + np.exp(risk)),
+        "prg6m": np.where(rng.random(count) < 0.8, 1 / (1 + np.exp(risk + rng.normal(size=count))), np.nan),
+    }
+)
+frame.loc[frame.death == 0, "time"] = 400 + rng.uniform(0, 500, (frame.death == 0).sum())
+"""
+STAND_IN_PROGNOSIS_RUNS = """
+rng = np.random.default_rng(1)
+rows = []
+for n in (50, 100, 200):
+    for seed in range(2):
+        for method in ("cox", "boosted", "network"):
+            score = 0.6 + 0.0002 * n + 0.01 * rng.random()
+            rows.append(dict(method=method, n=n, seed=seed, seconds=1.0, harrell=score, uno=score, auc180=score,
+                             brier180=0.2, gap180=0.03, harrell_physician_subset=score, penalty=0.01, depth=2,
+                             trees=100, width=64, layers=2, dropout=0.2, rate=0.001,
+                             calibration180=dict(predicted=list(np.linspace(0.1, 0.9, 10)),
+                                                 observed=list(np.linspace(0.1, 0.9, 10) + 0.02))))
+runs = pd.DataFrame(rows)
+"""
+PROGNOSIS_RUNS = (
+    'runs = pd.DataFrame([json.loads(f.read_text()) for f in sorted(Path("../data/prognosis/runs").glob("*.json"))])'
+)
+
 GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(CACHE, task, "test")) for task in TASKS}'
 
 SHORTCUTS = {
@@ -1009,6 +1045,11 @@ SHORTCUTS = {
             STAND_IN_DISTILL_RUNS,
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
+    ],
+    "38-prognosis": [
+        ('frame = p.load_support2("../data/prognosis")', STAND_IN_PROGNOSIS_DATA),
+        ("SEEDS = range(10)", "SEEDS = range(2)"),
+        (PROGNOSIS_RUNS, STAND_IN_PROGNOSIS_RUNS),
     ],
     "37-compression": [
         ("SIZES = (100_000, 1_000_000, 5_000_000)", "SIZES = (1_000, 5_000, 12_000)"),
