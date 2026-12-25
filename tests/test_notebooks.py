@@ -353,6 +353,7 @@ def sandbox(tmp_path_factory):
             "squeeze",
             "prognosis",
             "changepoint",
+            "medimg",
             "speech",
             "openml",
             "pavia",
@@ -841,6 +842,34 @@ for method in cp.GRIDS:
     results["stress"][method] = [one, one] if method == "network" else one
 """
 
+STAND_IN_MEDICAL_DATA = """
+rng = np.random.default_rng(0)
+
+
+def made_up(classes):
+    labels = rng.integers(0, classes, 60)
+    return {
+        "pool_labels": labels,
+        "test_labels": rng.integers(0, classes, 30),
+        "pool_small": rng.integers(0, 255, (60, 64, 64, 3)).astype(np.uint8),
+    }
+
+
+data = {name: made_up(2 + k) for k, name in enumerate(m.DATASETS)}
+"""
+STAND_IN_MEDICAL_RUNS = """
+rng = np.random.default_rng(1)
+rows = []
+for name in m.DATASETS:
+    for method in ("scratch", "probe", "pixels"):
+        for per_class in (*m.BUDGETS, "all"):
+            for seed in range(3 if per_class != "all" else 1):
+                rows.append(dict(dataset=name, method=method, per_class=per_class, seed=seed, labelled=10,
+                                 auroc=rng.uniform(0.5, 1), balanced_accuracy=rng.uniform(0.5, 1), seconds=1.0))
+runs = pd.DataFrame(rows)
+"""
+
+MEDICAL_RUNS = 'runs = pd.DataFrame([json.loads(f.read_text()) for f in sorted(Path(FOLDER, "runs").glob("*.json"))])'
 GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(CACHE, task, "test")) for task in TASKS}'
 
 SHORTCUTS = {
@@ -1071,6 +1100,10 @@ SHORTCUTS = {
             STAND_IN_DISTILL_RUNS,
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
+    ],
+    "40-medical": [
+        ("data = {name: m.prepare(FOLDER, name) for name in m.DATASETS}", STAND_IN_MEDICAL_DATA),
+        (MEDICAL_RUNS, STAND_IN_MEDICAL_RUNS),
     ],
     "39-changepoint": [
         ("data = cp.load_tcpd(FOLDER)", STAND_IN_CHANGEPOINT_DATA),
