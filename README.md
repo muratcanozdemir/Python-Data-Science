@@ -49,42 +49,44 @@ Each chapter downloads its data on first use into `book/data/` (ignored by Git),
 | Chapter | Downloads | Full re-run |
 |---|---|---|
 | 2 | Firearm checks (1 MB); [Chronos-2](https://huggingface.co/amazon/chronos-2) weights (about 500 MB, shared with 7, 10 and 22) | not recorded |
-| 3, 4, 5, 6 | Titanic, MovieLens (5 MB); nothing for 5 and 6 | not recorded |
-| 7 | Bitcoin prices; Chronos-2 | not recorded |
-| 8 | MNIST (through Keras) | about 3 hours |
-| 9 | Pump recordings (4 MB) | not recorded |
-| 10 | Bearing recordings (140 MB); Chronos-2 | several hours |
-| 11 | Shakespeare (1 MB) | about 5.5 hours |
-| 12 | EuroSAT images and [DINOv2-small](https://huggingface.co/facebook/dinov2-small) weights (about 90 MB each) | several hours |
-| 13 | Banking77 (1 MB); [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) weights (90 MB) | several hours |
-| 14 | E-mail test results (4 MB) | not recorded |
-| 15 | SciFact (3 MB); [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) and [cross-encoder](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) weights (220 MB together) | about 15 minutes |
-| 16 | Simulated engine data (12 MB) | about 10 minutes |
-| 17 | Citation graph (80 MB) | about 1.5 hours |
-| 18 | 35 OpenML tables; [TabPFN v2](https://huggingface.co/Prior-Labs/TabPFN-v2-clf) (*Built with PriorLabs-TabPFN*) and [TabICLv2](https://huggingface.co/jingang/TabICL) weights; results in `book/data/tabular/` | about 3 hours |
-| 19 | enwik8 (35 MB); results in `book/data/charlm/` (430 MB) | not recorded |
-| 20 | enwik8; results in `book/data/longctx/` | 3 to 32 hours per run |
-| 21 | American Community Survey files (340 MB) | not recorded |
-| 22 | M5 sales (55 MB); Chronos-2 answers kept in `book/data/m5/` | 11 minutes to rebuild the cache |
-| 23 | Speech Commands (4.6 GB on disk) | not recorded |
-| 24 | Pavia University scene and HyperSIGMA weights (1.5 GB on disk) | not recorded |
-| 25 | Online Retail II invoices (95 MB); results in `book/data/retail/` | about 1 hour |
-| 26 | EuroSAT (as chapter 12); DINOv2-small features and clustering views kept in `book/data/groups/` | about 1 hour |
-| 27 | 20 ADBench tables (3 MB); TabPFN v2 regression weights (about 40 MB); results in `book/data/outliers/` | about 2 hours |
-| 28 | ogbn-arxiv (as chapter 17); node2vec and graph autoencoder vectors in `book/data/links/` | about 2 hours |
-| 29 | Speech Commands (as chapter 23); Whisper-tiny weights (about 150 MB); results in `book/data/asr/` | about 2 hours |
-| 30 | SciFact release with verdict labels (3 MB); the two reader models (about 1.8 GB); results in `book/data/rag/` | about 2 hours |
-| 31 | American Community Survey, California 2018 (cached from chapter 21, 67 MB) | a few minutes |
-| 32 | CORD v2 validation and test receipts (470 MB); Donut weights (about 0.8 GB); results in `book/data/receipts/` | about 2 hours (Donut on 4 conditions); needs the `tesseract` program |
+| 3 | Titanic (OpenML) | not recorded |
+| 4 | 35 OpenML tables; [TabPFN v2](https://huggingface.co/Prior-Labs/TabPFN-v2-clf) (*Built with PriorLabs-TabPFN*) and [TabICLv2](https://huggingface.co/jingang/TabICL) weights; results in `book/data/tabular/` | about 3 hours |
+| 5 | Simulated engine data (12 MB) | about 10 minutes |
+| 6 | SUPPORT2 from the UCI repository (downloaded, never copied); results in `book/data/prognosis/` | about 50 minutes on two cores (90 fits; the neural network's search is most of it) |
+| 7 | E-mail test results (4 MB) | not recorded |
+| 8 | American Community Survey files (340 MB) | not recorded |
+| 9 | American Community Survey, California 2018 (cached from chapter 8, 67 MB) | a few minutes |
+| 10, 12 | nothing (generated data) | not recorded |
+| 11 | Online Retail II invoices (95 MB); results in `book/data/retail/` | about 1 hour |
+| 13 | EuroSAT (as chapter 36); DINOv2-small features and clustering views kept in `book/data/groups/` | about 1 hour |
+| 14 | Pump recordings (4 MB) | not recorded |
+| 15 | 20 ADBench tables (3 MB); TabPFN v2 regression weights (about 40 MB); results in `book/data/outliers/` | about 2 hours |
+| 16 | MovieLens 100K (5 MB) | not recorded |
+| 17 | MovieLens 25M (262 MB downloaded from GroupLens, then deleted once its ratings are cached as a 500 MB array); MiniLM encoder weights (as chapters 26 and 27); factors, text vectors and results in `book/data/coldstart/` | about 20 minutes on two cores (4 minutes for the factorisation, 8 for the film texts, 4 for the scoring and the bootstrap) |
+| 18 | Citation graph (80 MB) | about 1.5 hours |
+| 19 | ogbn-arxiv (as chapter 18); node2vec and graph autoencoder vectors in `book/data/links/` | about 2 hours |
+| 20 | Bitcoin prices; Chronos-2 | not recorded |
+| 21 | M5 sales (55 MB); Chronos-2 answers kept in `book/data/m5/` | 11 minutes to rebuild the cache |
+| 22 | the Turing Change Point Dataset (31 series, downloaded at a pinned commit); results and five trained networks in `book/data/changepoint/` | about 1 hour on two cores (five networks of 10 minutes each, the grids of four detectors) |
+| 23 | Bearing recordings (140 MB); Chronos-2 | several hours |
+| 24 | Speech Commands (4.6 GB on disk) | not recorded |
+| 25 | Speech Commands (as chapter 24); Whisper-tiny weights (about 150 MB); results in `book/data/asr/` | about 2 hours |
+| 26 | Banking77 (1 MB); [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) weights (90 MB) | several hours |
+| 27 | SciFact (3 MB); [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) and [cross-encoder](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) weights (220 MB together) | about 15 minutes |
+| 28 | SciFact release with verdict labels (3 MB); the two reader models (about 1.8 GB); results in `book/data/rag/` | about 2 hours |
+| 29 | CORD v2 validation and test receipts (470 MB); Donut weights (about 0.8 GB); results in `book/data/receipts/` | about 2 hours (Donut on 4 conditions); needs the `tesseract` program |
+| 30 | Shakespeare (1 MB) | about 5.5 hours |
+| 31 | enwik8 (35 MB); results in `book/data/charlm/` (430 MB) | not recorded |
+| 32 | enwik8; results in `book/data/longctx/` | 3 to 32 hours per run |
 | 33 | WikiText-103 training shard (157 MB) and Pythia-70M weights (about 0.3 GB), both pinned by commit; the teacher's answers and every run in `book/data/distill/` | about 2.5 hours for the teacher's answers, then 20 to 25 minutes per student run (13 runs) |
-| 34 | Genomic Benchmarks, curated copy: promoters and enhancers (about 25 MB); HyenaDNA tiny weights (2 MB); results in `book/data/genome/` | about 5 hours (130 runs, most under 20 minutes) |
-| 35 | TDC ADMET group, six tasks (a Hugging Face copy, 18 MB); MoLFormer-XL weights (190 MB); embeddings and results in `book/data/molecules/` | about 5 hours (170 runs; 9 fine-tuning runs of 9 to 40 minutes each) |
-| 36 | generated by the chapter from eight textbook formulas; PySR with Julia (about 1.4 GB, installed on first use); results in `book/data/symbolic/` | about 3 hours (1,560 runs on two cores; a PySR fit takes 2 to 113 seconds) |
-| 37 | enwik8 (the download of chapters 19 and 20); the networks trained in chapter 19; results in `book/data/squeeze/` | about 70 minutes on two cores (six networks scored on 5 MB, plus the coder) |
-| 38 | SUPPORT2 from the UCI repository (downloaded, never copied); results in `book/data/prognosis/` | about 50 minutes on two cores (90 fits; the neural network's search is most of it) |
-| 39 | the Turing Change Point Dataset (31 series, downloaded at a pinned commit); results and five trained networks in `book/data/changepoint/` | about 1 hour on two cores (five networks of 10 minutes each, the grids of four detectors) |
-| 40 | five MedMNIST+ tasks at 224 pixels (about 2.7 GB downloaded from Zenodo, then deleted once the images are encoded); DINOv2-small; results in `book/data/medimg/` | about 3 hours on two cores (50 minutes to encode 12,806 images, 115 networks of 1 to 2 minutes on one core each) |
-| 41 | MovieLens 25M (262 MB downloaded from GroupLens, then deleted once its ratings are cached as a 500 MB array); MiniLM encoder weights (as chapters 13 and 15); factors, text vectors and results in `book/data/coldstart/` | about 20 minutes on two cores (4 minutes for the factorisation, 8 for the film texts, 4 for the scoring and the bootstrap) |
+| 34 | enwik8 (the download of chapters 31 and 32); the networks trained in chapter 31; results in `book/data/squeeze/` | about 70 minutes on two cores (six networks scored on 5 MB, plus the coder) |
+| 35 | MNIST (through Keras) | about 3 hours |
+| 36 | EuroSAT images and [DINOv2-small](https://huggingface.co/facebook/dinov2-small) weights (about 90 MB each) | several hours |
+| 37 | Pavia University scene and HyperSIGMA weights (1.5 GB on disk) | not recorded |
+| 38 | five MedMNIST+ tasks at 224 pixels (about 2.7 GB downloaded from Zenodo, then deleted once the images are encoded); DINOv2-small; results in `book/data/medimg/` | about 3 hours on two cores (50 minutes to encode 12,806 images, 115 networks of 1 to 2 minutes on one core each) |
+| 39 | Genomic Benchmarks, curated copy: promoters and enhancers (about 25 MB); HyenaDNA tiny weights (2 MB); results in `book/data/genome/` | about 5 hours (130 runs, most under 20 minutes) |
+| 40 | TDC ADMET group, six tasks (a Hugging Face copy, 18 MB); MoLFormer-XL weights (190 MB); embeddings and results in `book/data/molecules/` | about 5 hours (170 runs; 9 fine-tuning runs of 9 to 40 minutes each) |
+| 41 | generated by the chapter from eight textbook formulas; PySR with Julia (about 1.4 GB, installed on first use); results in `book/data/symbolic/` | about 3 hours (1,560 runs on two cores; a PySR fit takes 2 to 113 seconds) |
 
 The test suite never downloads any of this: each chapter is run against small stand-ins (see `tests/test_notebooks.py`).
 

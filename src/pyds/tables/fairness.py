@@ -1,6 +1,6 @@
 """Audit an income model for fairness between women and men: reweighing, thresholds, and a causal model of sex.
 
-The data are chapter 21's: working adults in the American Community Survey, and the question "does this person earn
+The data are chapter 8's: working adults in the American Community Survey, and the question "does this person earn
 more than $50,000?". Three methods that treat the model as a black box, from 2012 to 2016, are set beside one that
 takes a stand on how sex shapes the other columns:
 

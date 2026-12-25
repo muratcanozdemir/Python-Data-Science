@@ -134,7 +134,7 @@ def render(ledger):
         f"[`ledger/bitcoin.csv`]({HISTORY}) "
         "shows when each was written.",
         f"The question is the Bitcoin price {HORIZON} days ahead, asked of the four methods in "
-        "[Bitcoin forecasting](chapters/07-bitcoin.ipynb). Nothing here is investment advice.",
+        "[Bitcoin forecasting](chapters/20-bitcoin.ipynb). Nothing here is investment advice.",
         "## Waiting for an outcome",
     ]
     waiting = ledger[ledger["actual_price"].isna()]

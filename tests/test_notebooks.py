@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import shutil
 import zipfile
 
@@ -328,6 +329,19 @@ def test_book_lists_every_chapter():
     assert all(f"chapters/{p.name}" in toc for p in CHAPTERS)
 
 
+def test_intro_orders_and_tags_every_chapter():
+    rows = re.findall(
+        r"^\| \[[^\]]*\]\(chapters/(\d\d-[a-z0-9-]+)\.ipynb\) \| ([a-z ]+) \|",
+        (ROOT / "book/intro.md").read_text(),
+        re.M,
+    )
+    assert [name for name, _ in rows] == sorted(p.stem for p in CHAPTERS)  # numbered in the order the book shows them
+    assert [int(name[:2]) for name, _ in rows] == list(range(2, 2 + len(rows)))
+    assert {track for _, track in rows} == {"business case", "scientific"}
+    parts = re.findall(r"^## Part (\d+): ", (ROOT / "book/intro.md").read_text(), re.M)
+    assert parts == [str(i) for i in range(1, len(parts) + 1)]
+
+
 @pytest.fixture(scope="module")
 def sandbox(tmp_path_factory):
     """A copy of the chapters beside small made-up datasets."""
@@ -379,7 +393,7 @@ def sandbox(tmp_path_factory):
     # And for the Wikipedia download.
     with zipfile.ZipFile(book / "data/enwik8.zip", "w") as archive:
         archive.writestr("enwik8", "the quick brown fox jumps over the lazy dog. " * 500)
-    # And for the finished results of chapter 37 (scoring the networks and the coder are far too slow for a test).
+    # And for the finished results of chapter 34 (scoring the networks and the coder are far too slow for a test).
     squeeze = book / "data/squeeze"
     squeeze.mkdir()
     length = 12_500
@@ -670,7 +684,7 @@ for rate in (5e-4, 1.5e-3, 4.5e-3):
 runs = pd.DataFrame(rows)
 """
 
-# Stands in for Genomic Benchmarks, HyenaDNA and the finished runs of chapter 34.
+# Stands in for Genomic Benchmarks, HyenaDNA and the finished runs of chapter 39.
 STAND_IN_GENOME_DATA = """
 import numpy as np
 def fake_task(folder, name, split):
@@ -715,7 +729,7 @@ for method, rates in (("conv", (7e-4, 0.018, 0.054)), ("hyena", (1e-4, 3e-4, 1e-
 runs = pd.DataFrame(rows)
 """
 
-# Stands in for the TDC molecules, MoLFormer and the finished runs of chapter 35.
+# Stands in for the TDC molecules, MoLFormer and the finished runs of chapter 40.
 STAND_IN_MOLECULES_DATA = """
 import numpy as np
 RINGS = ["c1ccccc1", "C1CCCCC1", "c1ccncc1", "C1CCOC1", "c1ccsc1"]
@@ -765,7 +779,7 @@ runs = pd.DataFrame(rows)
 MOLECULES_DATA = "data = {task: m.load_task(task) for task in m.TASKS}"
 MOLECULES_RUNS = 'runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])'
 
-# Stands in for the 1,560 finished runs of chapter 36 (PySR needs Julia, which the tests do not).
+# Stands in for the 1,560 finished runs of chapter 41 (PySR needs Julia, which the tests do not).
 STAND_IN_SYMBOLIC_RUNS = """
 rows = []
 for law in s.LAWS:
@@ -917,10 +931,10 @@ GENOME_LOAD = 'data = {task: (*g.load_task(CACHE, task, "train"), *g.load_task(C
 SHORTCUTS = {
     "02-firearm-checks": [CHRONOS],
     "03-titanic": [('data = fetch_openml("titanic", version=1, as_frame=True).frame', STAND_IN_TITANIC)],
-    "04-movie-recommendations": [('archive = rec.fetch_movielens("../data/ml-100k.zip")', STAND_IN_MOVIELENS)],
-    "05-association-rules": [],
-    "06-dbscan": [],
-    "07-bitcoin": [
+    "16-movie-recommendations": [('archive = rec.fetch_movielens("../data/ml-100k.zip")', STAND_IN_MOVIELENS)],
+    "10-association-rules": [],
+    "12-dbscan": [],
+    "20-bitcoin": [
         CHRONOS,
         (
             'prices = pd.read_csv(url, names=["date", "usd"], parse_dates=["date"]).set_index("date")["usd"]',
@@ -928,7 +942,7 @@ SHORTCUTS = {
         ),
         ("epochs=100", "epochs=2"),
     ],
-    "08-mnist-vae": [
+    "35-mnist-vae": [
         ("keras.datasets.mnist.load_data()", "stand_in_mnist()"),
         ("keras.utils.set_random_seed(237)", "keras.utils.set_random_seed(237)\n" + STAND_IN_MNIST),
         ("epochs=10", "epochs=1"),
@@ -937,12 +951,12 @@ SHORTCUTS = {
         ("N = 10_000", "N = 100"),
         ("MORE_SEEDS = (1, 2)", "MORE_SEEDS = (1,)"),
     ],
-    "09-anomaly-detection": [
+    "14-anomaly-detection": [
         ('runs = load_skab("../data/skab")', STAND_IN_PUMP),
         ("epochs=100", "epochs=2"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
     ],
-    "10-fault-diagnosis-cnn": [
+    "23-fault-diagnosis-cnn": [
         ('signals = load_signals("../data/cwru")', STAND_IN_BEARINGS),
         ("from pyds.vision.cnn import build_cnn", STAND_IN_CNN),
         ("from pyds.vision.cnn import build_spectrum_cnn", STAND_IN_SPECTRUM_CNN),
@@ -950,7 +964,7 @@ SHORTCUTS = {
         ("EPOCHS = 10", "EPOCHS = 1"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
     ],
-    "11-text-generation-lstm": [
+    "30-text-generation-lstm": [
         ("EPOCHS = 20", "EPOCHS = 1"),
         ("TF_EPOCHS = 60", "TF_EPOCHS = 1"),
         ("MORE_SEEDS = (1, 2)", "MORE_SEEDS = (1,)"),
@@ -958,7 +972,7 @@ SHORTCUTS = {
         ("6fb458f1232090904fb40fe944165e91", "CORPUS_MD5"),
         ("20_000", "50"),
     ],
-    "12-few-labels": [
+    "36-few-labels": [
         ('images, labels, classes = load_eurosat("../data/eurosat")', STAND_IN_EUROSAT),
         ("backbone = load_dinov2().eval()", STAND_IN_DINOV2),
         ("TEST_PER_CLASS = 500", "TEST_PER_CLASS = 5"),
@@ -968,35 +982,35 @@ SHORTCUTS = {
         ("predictions[100, method, s]", "predictions[10, method, s]"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
     ],
-    "13-intents": [
+    "26-intents": [
         ('splits = load_banking77("../data/banking77")', STAND_IN_BANKING),
         ("RANK, RATE, EPOCHS = 8, 2e-4, 10", "RANK, RATE, EPOCHS = 2, 2e-4, 1"),
         ("TIMED = 500", "TIMED = 20"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
     ],
-    "14-uplift": [
+    "07-uplift": [
         ('customers = load_hillstrom("../data/hillstrom")', STAND_IN_HILLSTROM),
         ("REPEATS = 20", "REPEATS = 1"),
     ],
-    "15-search": [('documents, ids, splits = load_scifact("../data/scifact")', STAND_IN_SEARCH)],
-    "16-survival": [
+    "27-search": [('documents, ids, splits = load_scifact("../data/scifact")', STAND_IN_SEARCH)],
+    "05-survival": [
         ('data = load_cmapss("../data/cmapss")', STAND_IN_ENGINES),
         ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
         ("SHARES = (0.0, 0.5, 0.8, 0.9)", "SHARES = (0.0, 0.8)"),
     ],
-    "17-citations": [
+    "18-citations": [
         ('features, labels, citations, split = load_arxiv("../data/arxiv")', STAND_IN_PAPERS),
         ("EPOCHS = 300", "EPOCHS = 3"),
         ("WIDTH = 256", "WIDTH = 16"),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
     ],
-    "18-tabular": [
+    "04-tabular": [
         ('load = functools.partial(load_dataset, folder="../data/openml")', STAND_IN_TABLES),
         ("TABLES = DATASETS", "TABLES = DATASETS[:3]"),
         ("TRIALS = 30", "TRIALS = 2"),
         ("JOBS = -1", "JOBS = 1"),
     ],
-    "19-lstm-vs-transformer": [
+    "31-lstm-vs-transformer": [
         ("7e90822eb8b1ee6fc904ec855a5ffdeb", "ENWIK_MD5"),
         ("SIZES = (250_000, 1_000_000, 4_000_000)", "SIZES = (20_000, 40_000)"),
         ("MEGABYTES = (1, 4, 16)", "MEGABYTES = (1, 2)"),
@@ -1011,7 +1025,7 @@ SHORTCUTS = {
         ("SPEED_CHARACTERS = 256", "SPEED_CHARACTERS = 8"),
         ("SPLIT = (charlm.TRAIN_END, charlm.VALID_END)", "SPLIT = (3000, 4000)"),
     ],
-    "20-long-memory": [
+    "32-long-memory": [
         ("7e90822eb8b1ee6fc904ec855a5ffdeb", "ENWIK_MD5"),
         ("BIG, SMALL = 1_600_000, 400_000", "BIG, SMALL = 20_000, 10_000"),
         ("CONTEXTS = (256, 1024, 4096)", "CONTEXTS = (128, 256, 512)"),
@@ -1022,13 +1036,13 @@ SHORTCUTS = {
         ("WINDOWS = 500", "WINDOWS = 4"),
         ("SPLIT = (charlm.TRAIN_END, charlm.VALID_END)", "SPLIT = (12_000, 16_000)"),
     ],
-    "21-trust-under-shift": [
+    "08-trust-under-shift": [
         ('data = {place: shift.load_acs("../data/acs", place) for place in PLACES}', STAND_IN_ACS),
         ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
         ("LABELS = (100, 1000, 5000)", "LABELS = (100, 1000, 1200)"),
         ("REPS, ROWS = 40, 30_000", "REPS, ROWS = 2, 2_000"),
     ],
-    "22-forecaster-on-a-budget": [
+    "21-forecaster-on-a-budget": [
         ('sales, items = b.load_m5("../data/m5")', STAND_IN_M5),
         ("POOL, TEST = 8000, 4000", "POOL, TEST = 60, 40"),
         ("BUDGETS = (400, 1600, POOL)", "BUDGETS = (6, 12, POOL)"),
@@ -1036,7 +1050,7 @@ SHORTCUTS = {
         ("STEPS = 2000", "STEPS = 5"),
         ("WINDOWS = 8", "WINDOWS = 2"),
     ],
-    "23-find-the-same-sound": [
+    "24-find-the-same-sound": [
         (
             'train_clips, train_labels = s.load_speech("../data/speech", "train", limit=TRAIN)',
             STAND_IN_SPEECH + "train_clips, train_labels = fake_speech(160, 0)",
@@ -1054,20 +1068,20 @@ SHORTCUTS = {
         ("EPOCHS, MATCH_EPOCHS = 8, 6", "EPOCHS, MATCH_EPOCHS = 1, 1"),
         ("QUERIES = 1_000", "QUERIES = 60"),
     ],
-    "24-hyperspectral-pavia": [
+    "37-hyperspectral-pavia": [
         ('cube, labels = h.load_pavia("../data/pavia")', STAND_IN_PAVIA),
         ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
         ("EPOCHS = 60", "EPOCHS = 1"),
         ("PER_CLASS = h.PER_CLASS", "PER_CLASS = 20"),
     ],
-    "25-what-goes-with-what": [
+    "11-what-goes-with-what": [
         ('path = b.fetch_retail("../data/retail/retail.csv")', STAND_IN_RETAIL),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ("ITEM2VEC_EPOCHS = 8", "ITEM2VEC_EPOCHS = 1"),
         ("TRANSFORMER_EPOCHS = 25", "TRANSFORMER_EPOCHS = 1"),
         ("SUPPORTS = (0.02, 0.01, 0.005, 0.003)", "SUPPORTS = (0.05, 0.02)"),
     ],
-    "26-finding-groups": [
+    "13-finding-groups": [
         ('images, labels, classes = f.load_eurosat("../data/eurosat")', STAND_IN_EUROSAT_GROUPS),
         ('dino = g.dino_features(images, CACHE / "dinov2.npy")', STAND_IN_DINO_GROUPS),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
@@ -1077,7 +1091,7 @@ SHORTCUTS = {
         ("sizes = (10, 25, 50, 100, 200, 400, 800)", "sizes = (10, 25, 50)"),
         ("TSNE(2, perplexity=30,", "TSNE(2, perplexity=10, max_iter=250,"),
     ],
-    "29-speech-on-a-budget": [
+    "25-speech-on-a-budget": [
         (
             'train_clips, train_labels = s.load_speech("../data/speech", "train", limit=TRAIN)',
             STAND_IN_SPEECH + "train_clips, train_labels = fake_speech(240, 0)",
@@ -1090,18 +1104,18 @@ SHORTCUTS = {
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ("heard = asr.whisper_conditions(test_clips, CACHE)", STAND_IN_WHISPER),
     ],
-    "30-search-then-read": [
+    "28-search-then-read": [
         ("ids, titles, sentences, claims = rag.load_labelled(CACHE)", STAND_IN_RAG_DATA),
         ('encoder = se.load_encoder("BGE")', STAND_IN_RAG_MODELS),
         ("reranker = se.load_reranker()\nreaders = {name: rag.load_reader(name) for name in rag.READERS}", "pass"),
         ("TRAIN_CLAIMS = 250", "TRAIN_CLAIMS = 24"),
     ],
-    "27-odd-row-out": [
+    "15-odd-row-out": [
         ("DATASETS = list(o.FILES)", STAND_IN_OUTLIERS),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ("regressor = o.load_regressor()", STAND_IN_TABPFN_REGRESSOR),
     ],
-    "28-link-prediction": [
+    "19-link-prediction": [
         ('features, labels, citations, split = graph.load_arxiv("../data/arxiv")', STAND_IN_ARXIV_LINKS),
         ("SEEDS = (0, 1, 2)", "SEEDS = (0,)"),
         ("TEST_POSITIVES = 3000", "TEST_POSITIVES = 100"),
@@ -1110,7 +1124,7 @@ SHORTCUTS = {
         ("walks_per_node=5, length=20", "walks_per_node=1, length=8"),
         ("AUTOENCODER_EPOCHS = 30", "AUTOENCODER_EPOCHS = 1"),
     ],
-    "32-reading-receipts": [
+    "29-reading-receipts": [
         ('valid, test = rc.load_cord(CACHE, "validation"), rc.load_cord(CACHE, "test")', STAND_IN_RECEIPTS),
         (
             'tried = rc.tesseract_conditions(pictures, VALID_CACHE, ("as given",), SETTINGS)["as given"]',
@@ -1143,41 +1157,41 @@ SHORTCUTS = {
         ),
         ("teacher_model = d.load_teacher()", "teacher_model = lambda ids: ids.float().sum()"),
     ],
-    "41-coldstart": [("results = c.run(FOLDER, print)", STAND_IN_COLDSTART)],
-    "40-medical": [
+    "17-coldstart": [("results = c.run(FOLDER, print)", STAND_IN_COLDSTART)],
+    "38-medical": [
         ("data = {name: m.prepare(FOLDER, name) for name in m.DATASETS}", STAND_IN_MEDICAL_DATA),
         (MEDICAL_RUNS, STAND_IN_MEDICAL_RUNS),
     ],
-    "39-changepoint": [
+    "22-changepoint": [
         ("data = cp.load_tcpd(FOLDER)", STAND_IN_CHANGEPOINT_DATA),
         ("results = cp.load_results(FOLDER)", STAND_IN_CHANGEPOINT_RESULTS),
     ],
-    "38-prognosis": [
+    "06-prognosis": [
         ('frame = p.load_support2("../data/prognosis")', STAND_IN_PROGNOSIS_DATA),
         ("SEEDS = range(10)", "SEEDS = range(2)"),
         (PROGNOSIS_RUNS, STAND_IN_PROGNOSIS_RUNS),
     ],
-    "37-compression": [
+    "34-compression": [
         ("SIZES = (100_000, 1_000_000, 5_000_000)", "SIZES = (1_000, 5_000, 12_000)"),
         ("TEST_START = charlm.VALID_END", "TEST_START = 10_000"),
         ("SPEED_BYTES = 1_000_000", "SPEED_BYTES = 2_000"),
         ("SHOW_FROM = 1_000_000", "SHOW_FROM = 1_000"),
         ("7e90822eb8b1ee6fc904ec855a5ffdeb", "ENWIK_MD5"),
     ],
-    "36-symbolic": [
+    "41-symbolic": [
         (SYMBOLIC_RUNS, STAND_IN_SYMBOLIC_RUNS),
     ],
-    "35-molecules": [
+    "40-molecules": [
         (MOLECULES_DATA, STAND_IN_MOLECULES_DATA + MOLECULES_DATA),
         ("tokeniser, molformer = m.load_molformer()", STAND_IN_MOLECULES_MODEL),
         (MOLECULES_RUNS, STAND_IN_MOLECULES_RUNS),
     ],
-    "34-reading-dna": [
+    "39-reading-dna": [
         (GENOME_LOAD, STAND_IN_GENOME_DATA + GENOME_LOAD),
         ('hyena = g.load_hyena("tiny")', STAND_IN_GENOME_MODEL),
         ('runs = pd.DataFrame([json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))])', STAND_IN_GENOME_RUNS),
     ],
-    "31-fairness-audit": [
+    "09-fairness-audit": [
         ('x, woman, y = fair.load("../data/acs", PLACE)', STAND_IN_FAIRNESS),
         ("SEEDS = (0, 1, 2, 3, 4)", "SEEDS = (0,)"),
         ("BANDS = (3, 5, 10, 20)", "BANDS = (5, 10)"),
