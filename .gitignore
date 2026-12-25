@@ -138,6 +138,7 @@ book/data/asr/
 book/data/rag/
 book/data/receipts/
 book/data/distill/
+book/data/genome/
 
 # Model checkpoints from the long-memory runs; the JSON results are kept
 book/data/longctx/*.pt
