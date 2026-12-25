@@ -42,10 +42,11 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 38 | SUPPORT2, 9,105 hospitalised adults (UCI repository, pinned by checksum; the study's own data are at hbiostat.org/data) | None stated: the UCI page says "see linked dataset" | Downloaded, never copied. Patient-level data, de-identified by the study. Only the day-3 measurements are used; the survival estimates in the file are used as rivals, not as inputs |
 | 39 | Turing Change Point Dataset, 31 of its 42 series (GitHub, pinned by commit and checksums): the series that the authors can redistribute, with five annotators' marks each | MIT on the repository | The series come from other sources (economics, health, industry) and keep their own terms, which the repository does not restate; ten series are not in the repository for that reason and are not used |
 | 40 | MedMNIST+ at 224 pixels: BreastMNIST, PneumoniaMNIST, RetinaMNIST, OrganCMNIST and BloodMNIST (Zenodo, pinned by record and checksum) | CC BY 4.0 | DermaMNIST is CC BY-NC 4.0 and is not used. The images are standardised versions of public datasets that keep their sources' own terms; the pool and test images are kept only as 64-pixel copies and DINOv2 features in `book/data/medimg/` (not committed) |
+| 41 | MovieLens 25M (the 25 million ratings of GroupLens, fetched from files.grouplens.org and checked by md5; the connection is verified against the `certifi` list of authorities, as this server's chain is not complete in every system store) | GroupLens does not allow redistribution | Research use; ask GroupLens before commercial use. The tag genome in the archive is not used: it is computed partly from the ratings |
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py`, `molecules.py`, `symbolic.py`, `squeeze.py`, `prognosis.py`, `changepoint.py` and `medical.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py`, `molecules.py`, `symbolic.py`, `squeeze.py`, `prognosis.py`, `changepoint.py`, `medical.py` and `coldstart.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
@@ -68,5 +69,6 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 38 | No library beyond PyTorch and scikit-learn: the survival scores are written in `prognosis.py` | | Checked once, outside the project, against scikit-survival 0.28.0 (GPL-3.0-or-later): it is not a dependency of this repository, so its licence does not apply to it |
 | 39 | No library and no pretrained weights: the detectors are written in `changepoint.py`, and the networks are trained on series the chapter makes up | | |
 | 40 | DINOv2-small (as chapters 12, 24 and 26) | Apache-2.0 | Never trained on medical images; the small network is trained from scratch |
+| 41 | all-MiniLM-L6-v2 (as chapters 13 and 15; the film's title and genres as one sentence) | Apache-2.0 | Trained on web text and may know famous films by name; the matrix factorisation is written in `coldstart.py` |
 
 The code is GPL-3.0-only, except where a chapter credits another author.
