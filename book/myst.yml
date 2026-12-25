@@ -49,6 +49,7 @@ project:
         - file: chapters/33-distilling-a-language-model.ipynb
         - file: chapters/34-reading-dna.ipynb
         - file: chapters/35-molecules.ipynb
+        - file: chapters/36-symbolic.ipynb
 site:
   template: book-theme
   options:

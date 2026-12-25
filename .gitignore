@@ -144,3 +144,4 @@ book/data/molecules/
 # Model checkpoints from the long-memory runs; the JSON results are kept
 book/data/longctx/*.pt
 book/data/longctx-sweep/*.pt
+book/data/symbolic/

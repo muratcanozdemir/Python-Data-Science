@@ -38,10 +38,11 @@ Nothing here is redistributed. Every dataset is downloaded on first use into `bo
 | 33 | WikiText-103 (a Hugging Face copy of Salesforce's release, pinned by commit) | CC BY-SA 3.0 and GFDL | Share-alike: the text is downloaded, never copied into the repository |
 | 34 | Genomic Benchmarks, curated copy (Hugging Face, pinned by commit): human non-TATA promoters and human enhancers (Cohn) | CC BY 4.0 | The sequences are from the human genome; the benchmark's code is Apache-2.0 |
 | 35 | TDC ADMET benchmark group: Caco-2, lipophilicity, aqueous solubility, blood-brain barrier, hERG, Ames (a Hugging Face copy marked MIT, pinned by commit) | MIT on the copy; each task keeps its source's terms | The copy is not TDC's own distribution; two test molecules of the solubility task that RDKit cannot read are dropped |
+| 36 | Eight formulas (kinetic energy, gravity, pendulum, relativistic mass, Boltzmann factor, reduced mass, Kepler, oscillator) sampled by the chapter | Generated here; the formulas are textbook physics | No download. The selection follows the Feynman Symbolic Regression Database (Udrescu and Tegmark, 2020) but not its files |
 
 ## Pretrained weights
 
-Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py` and `molecules.py`.
+Each one is fetched at a fixed commit, so an upload made later cannot change a result. The commits are in the code: `foundation.py`, `fewlabels.py`, `intents.py`, `search.py`, `hypersigma.py`, `tabular.py`, `asr.py`, `rag.py`, `receipts.py`, `distill.py`, `genome.py`, `molecules.py` and `symbolic.py`.
 
 | Chapters | Weights | Licence | Take care with |
 |---|---|---|---|
@@ -59,5 +60,6 @@ Each one is fetched at a fixed commit, so an upload made later cannot change a r
 | 33 | Pythia-70M (the teacher) | Apache-2.0 | Trained on the Pile, which includes Wikipedia: it may have read the articles it is scored on |
 | 34 | HyenaDNA tiny (1k sequence length) | BSD-3-Clause | Its modelling code ships with the weights (`trust_remote_code`): read at the pinned commit, it imports only PyTorch and transformers |
 | 35 | MoLFormer-XL-both-10pct | Apache-2.0 | Its modelling code ships with the weights (`trust_remote_code`): read at the pinned commit, it imports only PyTorch and transformers |
+| 36 | PySR 2.7.3 (Apache-2.0), with SymbolicRegression.jl and Julia 1.10 or later | Apache-2.0 (PySR and SymbolicRegression.jl), MIT (Julia) | The Python packages come from PyPI and pass through `gated`; Julia and its packages are downloaded on first use by `juliapkg` and are not scanned by it. Only the 1,560 runs need them, and the notebook reads their cached results |
 
 The code is GPL-3.0-only, except where a chapter credits another author.
