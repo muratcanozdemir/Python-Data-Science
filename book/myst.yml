@@ -52,6 +52,7 @@ project:
         - file: chapters/36-symbolic.ipynb
         - file: chapters/37-compression.ipynb
         - file: chapters/38-prognosis.ipynb
+        - file: chapters/39-changepoint.ipynb
 site:
   template: book-theme
   options:
