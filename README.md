@@ -14,6 +14,17 @@ Recent methods against the older ones, on held-back data:
 - [Reading a receipt](book/chapters/29-reading-receipts.ipynb): Donut against an OCR pipeline, 98% against 30% on the total.
 - [Firearm background checks](book/chapters/02-firearm-checks.ipynb): Chronos-2 against SARIMA.
 - [Finding a physical law](book/chapters/41-symbolic.ipynb): PySR symbolic regression beyond its training data.
+
+Trained from scratch in this repository:
+
+- [LSTM against Transformer](book/chapters/31-lstm-vs-transformer.ipynb): when more text, not more weights, decides the winner.
+- [Long memory](book/chapters/32-long-memory.ipynb): LSTM, Transformer and a Mamba-style model at 256 against 4096 bytes.
+- [Distilling a language model](book/chapters/33-distilling-a-language-model.ipynb): what Pythia-70M's answers are worth next to more text.
+- [Compression is prediction](book/chapters/34-compression.ipynb): the networks as arithmetic coders against gzip, bzip2, xz and zstd.
+- [Handwritten digits](book/chapters/35-mnist-vae.ipynb): flow matching against a variational autoencoder.
+- [A forecaster on a budget](book/chapters/21-forecaster-on-a-budget.ipynb): a small network distilled from Chronos-2.
+- [Where did it change?](book/chapters/22-changepoint.ipynb): networks trained on made-up series against CUSUM and PELT.
+
 - [The forecast ledger](https://muratcanozdemir.github.io/Python-Data-Science/ledger): Bitcoin forecasts written down before the outcome, scored weekly.
 
 All 40 chapters are listed on the [front page](book/intro.md).

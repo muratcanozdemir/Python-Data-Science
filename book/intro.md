@@ -15,6 +15,18 @@ Recent methods, each scored against the older one on data held back. Where the n
 - **[Firearm background checks](chapters/02-firearm-checks.ipynb)**: Chronos-2, a pretrained forecaster, against SARIMA, with the 2019 forecasts replayed for comparison.
 - **[Finding a physical law](chapters/41-symbolic.ipynb)**: PySR symbolic regression stays right beyond its training data (median error 0.000) where trees and networks do not, though it never found relativistic mass.
 
+### Trained here, from scratch
+
+The language models in this book are written and trained in the repository, on one CPU laptop, then measured.
+
+- **[LSTM against Transformer](chapters/31-lstm-vs-transformer.ipynb)**: both from 250 thousand to 4 million weights on 1 to 16 MB of Wikipedia text. How much text decides, not how big the model is: at 1 MB the LSTM wins, from 4 MB up the Transformer wins at every size.
+- **[Long memory](chapters/32-long-memory.ipynb)**: an LSTM, a Transformer and a Mamba-style state-space model read 4096 bytes against 256. Only with more text per update does the longer context help (Transformer 1.551 bits per byte against 1.721 at 256).
+- **[Distilling a language model](chapters/33-distilling-a-language-model.ipynb)**: a 5.3M-weight Transformer taught by Pythia-70M. The teacher's answers are worth 1.5 to 1.9 times the text, but four million plain tokens beat a million with the teacher, so distillation pays only when text is scarce.
+- **[Compression is prediction](chapters/34-compression.ipynb)**: the same networks as the model of an arithmetic coder. Per byte they beat gzip, bzip2, xz and zstd, but once their weights are counted none pays at 5 MB.
+- **[Handwritten digits](chapters/35-mnist-vae.ipynb)**: flow matching against a variational autoencoder, distance from real digits 5 to 12 against 183 to 192.
+- **[A forecaster on a budget](chapters/21-forecaster-on-a-budget.ipynb)**: a small network distilled from Chronos-2 on 5% of its answers runs 8,850 times faster.
+- **[Where did it change?](chapters/22-changepoint.ipynb)**: five small convolutional networks trained only on made-up series, scored on 31 real ones against CUSUM, PELT and Bayesian online detection.
+
 One more is not a comparison: the [forecast ledger](ledger.md) commits a Bitcoin forecast to this repository every Monday and scores it when the outcome arrives.
 
 The chapters are grouped into seven parts by the question they ask, and each is tagged with a **track**:
