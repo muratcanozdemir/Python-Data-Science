@@ -2,6 +2,21 @@
 
 A collection of machine-learning projects, first written in 2019 and revised in 2026 for current libraries. Where a newer method is tried against an older one, both are scored on the same data.
 
+## Start here
+
+Recent methods, each scored against the older one on data held back. Where the new one wins, the chapter says by how much; where it does not, it says that too.
+
+- **[Small tables](chapters/04-tabular.ipynb)**: pretrained tabular models (TabICLv2, TabPFN v2) against tuned gradient boosting on 35 tables. TabICLv2 has the higher AUC on 33.
+- **[Name every pixel](chapters/37-hyperspectral-pavia.ipynb)**: a hyperspectral foundation model (HyperSIGMA) with one linear layer reaches 79.0% on pixels kept apart, against 67.4% for the SVM. The usual random-pixel test hides this: copying the nearest training pixel already gets 96.6% there.
+- **[Medical images with few labels](chapters/38-medical.ipynb)**: a frozen DINOv2 against a small network from scratch, on five MedMNIST+ tasks with 3 to 100 labels per class. With 100 per class the probe is ahead or level on all five.
+- **[Reading DNA](chapters/39-reading-dna.ipynb)**: HyenaDNA pretrained on the human genome adds a steady 0.03 to 0.05 AUROC over the same network from a random start.
+- **[Predicting a molecule's properties](chapters/40-molecules.ipynb)**: MoLFormer-XL, pretrained on a billion molecules, against fingerprints with trees and a graph network, on six ADMET tasks with scaffold splits.
+- **[Reading a receipt](chapters/29-reading-receipts.ipynb)**: Donut gets the receipt total right on 98% against 30% for a tuned OCR pipeline, and a 5 degree tilt costs it nothing while the rules lose almost everything.
+- **[Firearm background checks](chapters/02-firearm-checks.ipynb)**: Chronos-2, a pretrained forecaster, against SARIMA, with the 2019 forecasts replayed for comparison.
+- **[Finding a physical law](chapters/41-symbolic.ipynb)**: PySR symbolic regression stays right beyond its training data (median error 0.000) where trees and networks do not, though it never found relativistic mass.
+
+One more is not a comparison: the [forecast ledger](ledger.md) commits a Bitcoin forecast to this repository every Monday and scores it when the outcome arrives.
+
 The chapters are grouped into seven parts by the question they ask, and each is tagged with a **track**:
 
 - **business case**: the answer is a decision, a cost or a threshold that someone would act on (what to send, whom to flag, how much a budget buys).

@@ -2,6 +2,22 @@
 
 Machine-learning projects as a [Jupyter Book](https://jupyterbook.org/), published at <https://muratcanozdemir.github.io/Python-Data-Science/>.
 
+## Best of the book
+
+Recent methods against the older ones, on held-back data:
+
+- [Small tables](book/chapters/04-tabular.ipynb): TabICLv2 and TabPFN v2 against tuned boosting on 35 tables.
+- [Name every pixel](book/chapters/37-hyperspectral-pavia.ipynb): a hyperspectral foundation model, and why the random-pixel test flatters everything.
+- [Medical images with few labels](book/chapters/38-medical.ipynb): frozen DINOv2 against a network from scratch.
+- [Reading DNA](book/chapters/39-reading-dna.ipynb): HyenaDNA pretraining against a random start.
+- [Predicting a molecule's properties](book/chapters/40-molecules.ipynb): MoLFormer-XL against fingerprints and a graph network.
+- [Reading a receipt](book/chapters/29-reading-receipts.ipynb): Donut against an OCR pipeline, 98% against 30% on the total.
+- [Firearm background checks](book/chapters/02-firearm-checks.ipynb): Chronos-2 against SARIMA.
+- [Finding a physical law](book/chapters/41-symbolic.ipynb): PySR symbolic regression beyond its training data.
+- [The forecast ledger](https://muratcanozdemir.github.io/Python-Data-Science/ledger): Bitcoin forecasts written down before the outcome, scored weekly.
+
+All 40 chapters are listed on the [front page](book/intro.md).
+
 ## Layout
 
 | Path | Contents |
