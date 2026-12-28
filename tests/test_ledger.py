@@ -74,3 +74,34 @@ def test_page_and_scores(prices, tmp_path):
     # survives a round trip through the file it is kept in
     book.to_csv(tmp_path / "x.csv", index=False)
     pd.testing.assert_frame_equal(ledger.scoreboard(pd.read_csv(tmp_path / "x.csv")), board)
+
+
+def test_backup_fills_the_days_after_a_stale_main_source(prices, tmp_path, monkeypatch):
+    main = prices.iloc[:600]
+    path = tmp_path / "main.csv"
+    main.to_csv(path, header=False)
+    first = main.index[-1] + pd.Timedelta(days=1)
+    asked = []
+
+    def fake(start):
+        asked.append(start)
+        return pd.Series([1.0, 2.0], index=pd.date_range(start, periods=2))
+
+    monkeypatch.setattr(ledger, "_backup_prices", fake)
+    out = ledger.load_prices(path, today=main.index[-1] + pd.Timedelta(days=10))
+    assert asked == [first]
+    assert list(out.iloc[-2:]) == [1.0, 2.0]
+    assert out.index.is_monotonic_increasing
+
+
+def test_no_backup_while_the_main_source_is_fresh(prices, tmp_path, monkeypatch):
+    path = tmp_path / "main.csv"
+    prices.iloc[:600].to_csv(path, header=False)
+    monkeypatch.setattr(ledger, "_backup_prices", lambda start: pytest.fail("backup used"))
+    ledger.load_prices(path, today=prices.index[601])
+
+
+def test_backup_alone_when_the_main_source_is_down(monkeypatch, tmp_path):
+    monkeypatch.setattr(ledger, "_backup_prices", lambda start: pd.Series([5.0], index=[start]))
+    out = ledger.load_prices(tmp_path / "missing.csv", today=pd.Timestamp("2026-12-28"))
+    assert list(out) == [5.0]

@@ -22,9 +22,39 @@ QUANTILES = [f"q{round(100 * level):02d}" for level in LEVELS]
 COLUMNS = ["made", "origin", "target", "method", "origin_price", *QUANTILES, "actual_price"]
 
 
-def load_prices(source=SOURCE):
-    prices = pd.read_csv(source, names=["date", "usd"], parse_dates=["date"]).set_index("date")["usd"]
-    return prices.loc["2017-01-01":]
+BACKUP = "https://data-api.binance.vision/api/v3/klines"
+
+
+def _backup_prices(start):
+    """Daily closes of BTCUSDT (UTC) from `start` on: a stand-in while the main source is down."""
+    pages, now = [], pd.Timestamp.now("UTC").tz_localize(None)
+    while start < now:
+        url = f"{BACKUP}?symbol=BTCUSDT&interval=1d&limit=1000&startTime={int(start.timestamp() * 1000)}"
+        frame = pd.read_json(url)
+        if frame.empty:
+            break
+        pages.append(frame)
+        start = pd.to_datetime(frame[0].iloc[-1], unit="ms") + timedelta(days=1)
+    frame = pd.concat(pages)
+    return pd.Series(frame[4].to_numpy(float), index=pd.to_datetime(frame[0], unit="ms").rename("date"), name="usd")
+
+
+def load_prices(source=SOURCE, today=None):
+    """Daily prices from 2017. If the main source fails or stops more than 3 days ago, the days after
+    its last one come from the backup (a close, not a daily average, so a little off)."""
+    today = pd.Timestamp(today or datetime.now(UTC)).tz_localize(None).normalize()
+    try:
+        prices = pd.read_csv(source, names=["date", "usd"], parse_dates=["date"]).set_index("date")["usd"]
+        prices = prices.loc["2017-01-01":]
+    except Exception as error:  # outages happen; the ledger should not stop for one
+        print(f"main price source failed ({error}); using the backup")
+        prices = None
+    if prices is not None and today - prices.index[-1] <= timedelta(days=3):
+        return prices
+    start = prices.index[-1] + timedelta(days=1) if prices is not None else pd.Timestamp("2017-08-17")
+    backup = _backup_prices(start)
+    print(f"backup source used from {start.date()}")
+    return backup if prices is None else pd.concat([prices, backup])
 
 
 def _garch_totals(daily, rng, paths=100_000):
