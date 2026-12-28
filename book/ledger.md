@@ -6,15 +6,22 @@ The question is the Bitcoin price 7 days ahead, asked of the four methods in [Bi
 
 ## Waiting for an outcome
 
-Price in US dollars on **2026-12-16**, forecast from 47,253 on 2026-12-09:
+Price in US dollars on **2027-01-03**, forecast from 49,282 on 2026-12-27:
 
 | Method | 5% | Median | 95% |
 | --- | --- | --- | --- |
-| Constant | 40,983 | 47,475 | 55,757 |
-| EWMA | 38,132 | 47,253 | 58,556 |
-| GARCH | 38,022 | 47,544 | 59,532 |
-| Chronos-2 | 41,006 | 46,579 | 52,112 |
+| Constant | 42,741 | 49,511 | 58,151 |
+| EWMA | 42,142 | 49,282 | 57,632 |
+| GARCH | 42,699 | 49,591 | 57,567 |
+| Chronos-2 | 44,938 | 48,955 | 53,173 |
 
 ## Score so far
 
-No outcome has arrived yet. The first score appears 7 days after the first forecast.
+| Method | forecasts | pinball loss | inside 90% range | inside 50% range |
+| --- | --- | --- | --- | --- |
+| Constant | 1 | 0.01861 | 100% | 0% |
+| EWMA | 1 | 0.01915 | 100% | 100% |
+| GARCH | 1 | 0.01908 | 100% | 100% |
+| Chronos-2 | 1 | 0.01298 | 100% | 0% |
+
+Lower pinball loss is better. A 90% range should hold the outcome nine times in ten. With one forecast a week, differences between methods will take a year or more to mean much.
