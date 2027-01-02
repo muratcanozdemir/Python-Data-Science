@@ -10,7 +10,7 @@ dependencies = [
     "chronos-forecasting>=3.0",
     "keras>=3.16",
     "matplotlib>=3.11",
-    "numpy>=2.5",
+    "numpy>=2.5,<2.6",
     "pandas>=3.1",
     "pillow>=13",
     "pyarrow",
@@ -20,12 +20,12 @@ dependencies = [
     "scipy>=1.18",
     "statsmodels>=0.15",
     "tabicl>=2.2",
-    "tabpfn>=10.3",
-    "tensorflow-cpu>=2.22; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "tensorflow>=2.22; sys_platform != 'linux' or platform_machine != 'x86_64'",
+    "tabpfn>=10.5.0",
+    "tensorflow-cpu>=2.22.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "tensorflow>=2.22.1; sys_platform != 'linux' or platform_machine != 'x86_64'",
     "threadpoolctl>=3.6",
-    "torch>=2.7",
-    "transformers>=5",
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
     "zstandard>=0.26.0",
 ]
 
@@ -37,7 +37,7 @@ dev = [
     "pytest>=9.2",
     "pytest-cov",
     "pytest-xdist>=3.9.0",
-    "ruff>=0.17",
+    "ruff>=0.17.8",
 ]
 docs = ["jupyter-book>=2.2"]
 
